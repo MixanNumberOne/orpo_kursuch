@@ -66,6 +66,45 @@ def delete_comment(conn, comment_id):
     conn.execute("DELETE FROM comments WHERE id = ?", (comment_id,))
 
 
+def vote_scores(conn, map_ids):
+    if not map_ids:
+        return {}
+    marks = ",".join("?" * len(map_ids))
+    rows = conn.execute(
+        f"SELECT map_id, SUM(value) AS score FROM map_votes WHERE map_id IN ({marks}) GROUP BY map_id",
+        tuple(map_ids),
+    ).fetchall()
+    return {row["map_id"]: row["score"] for row in rows}
+
+
+def vote_score(conn, map_id):
+    row = conn.execute(
+        "SELECT COALESCE(SUM(value), 0) AS score FROM map_votes WHERE map_id = ?",
+        (map_id,),
+    ).fetchone()
+    return row["score"]
+
+
+def user_vote(conn, map_id, uid):
+    if uid is None:
+        return 0
+    row = conn.execute(
+        "SELECT value FROM map_votes WHERE map_id = ? AND user_id = ?",
+        (map_id, uid),
+    ).fetchone()
+    return row["value"] if row else 0
+
+
+def set_vote(conn, map_id, uid, value):
+    conn.execute(
+        """
+        INSERT INTO map_votes (map_id, user_id, value) VALUES (?, ?, ?)
+        ON CONFLICT(map_id, user_id) DO UPDATE SET value = excluded.value
+        """,
+        (map_id, uid, value),
+    )
+
+
 def shared_map(conn, token):
     return conn.execute(
         """

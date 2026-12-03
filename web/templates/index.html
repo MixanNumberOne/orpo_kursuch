@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf }}">
 <title>Dungeon Map Builder — карты подземелий</title>
-<link rel="stylesheet" href="/static/app.css?v=ui4">
+<link rel="stylesheet" href="/static/app.css?v=ui5">
 </head>
 <body class="app" data-page="editor">
 <header>
@@ -86,13 +86,6 @@
       </div>
       <div data-panel="layers" hidden>
         <div id="layer-list"></div>
-        <div class="row">
-          <select id="layer-kind">
-            <option value="tiles">Тайлы</option>
-            <option value="objects">Объекты</option>
-          </select>
-          <button id="btn-add-layer" class="btn" type="button" data-auth="Слои доступны после входа">Добавить слой</button>
-        </div>
       </div>
       <div data-panel="grid" hidden>
         <label class="check"><input id="grid-show" type="checkbox" checked data-auth="Настройка сетки доступна после входа"> Показывать сетку</label>
@@ -163,6 +156,11 @@
       <button id="gallery-back" class="btn" type="button">К галерее</button>
       <h2 id="gallery-title"></h2>
       <p id="gallery-author" class="muted"></p>
+      <div class="vote-row">
+        <button id="vote-up" class="btn" type="button" data-auth="Оценки доступны после входа">Лайк</button>
+        <span id="gallery-score" class="score pos">0</span>
+        <button id="vote-down" class="btn" type="button" data-auth="Оценки доступны после входа">Дизлайк</button>
+      </div>
       <div class="canvas-wrap"><canvas id="gallery-canvas"></canvas></div>
       <h3>Комментарии</h3>
       <div id="gallery-comments"></div>

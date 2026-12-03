@@ -30,6 +30,12 @@ def delete_comment(comment_id):
     return jsonify(ok=True)
 
 
+@gallery.post("/api/gallery/<int:map_id>/vote")
+@auth_required
+def vote(map_id):
+    return jsonify(gallery_service.set_vote(map_id, session["user_id"], body().get("value")))
+
+
 @gallery.get("/api/share/<token>")
 def shared_map(token):
     return jsonify(gallery_service.shared_map(token))

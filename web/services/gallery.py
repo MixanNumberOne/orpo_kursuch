@@ -9,7 +9,13 @@ from validation import clean_comment, sanitize_public
 def list_gallery(oldest):
     with db() as conn:
         rows = social.list_gallery(conn, oldest)
-    return [dict(row) for row in rows]
+        scores = social.vote_scores(conn, [row["id"] for row in rows])
+    items = []
+    for row in rows:
+        item = dict(row)
+        item["score"] = scores.get(row["id"], 0)
+        items.append(item)
+    return items
 
 
 def gallery_map(map_id, uid):
@@ -18,6 +24,8 @@ def gallery_map(map_id, uid):
         if row is None:
             raise ApiError("Карта не найдена", 404)
         comments = social.comments_for(conn, map_id, uid)
+        score = social.vote_score(conn, map_id)
+        mine = social.user_vote(conn, map_id, uid)
     return {
         "id": row["id"],
         "name": row["name"],
@@ -25,6 +33,8 @@ def gallery_map(map_id, uid):
         "updated_at": row["updated_at"],
         "data": sanitize_public(json.loads(row["data_json"])),
         "comments": comments,
+        "score": score,
+        "my_vote": mine,
     }
 
 
@@ -45,6 +55,17 @@ def delete_comment(comment_id, uid):
         if row is None or row["author_id"] != uid:
             raise ApiError("Комментарий не найден", 404)
         social.delete_comment(conn, comment_id)
+
+
+def set_vote(map_id, uid, value):
+    if value is True or value is False or value not in (1, -1):
+        raise ApiError("Оценка должна быть лайком или дизлайком")
+    with db() as conn:
+        row = social.map_visibility(conn, map_id)
+        if row is None or not row["is_public"]:
+            raise ApiError("Оценивать можно только публичные карты", 404)
+        social.set_vote(conn, map_id, uid, value)
+        return {"score": social.vote_score(conn, map_id), "my_vote": value}
 
 
 def shared_map(token):

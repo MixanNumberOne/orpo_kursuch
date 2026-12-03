@@ -182,13 +182,24 @@ const UI = (() => {
       list.append(note);
       return;
     }
+    const ordered = App.tags.slice().sort((a, b) => {
+      const rank = (name) => {
+        const text = name.toLowerCase();
+        if (!query) return 0;
+        if (text.startsWith(query)) return 0;
+        if (text.includes(query)) return 1;
+        return 2;
+      };
+      const diff = rank(a.name) - rank(b.name);
+      return diff || a.name.localeCompare(b.name, "ru");
+    });
     let shown = 0;
-    for (const tag of App.tags) {
+    for (const tag of ordered) {
       const label = document.createElement("label");
-      label.className = "check";
+      const match = !query || tag.name.toLowerCase().includes(query);
+      label.className = match ? "check" : "check tag-miss";
       label.dataset.auth = "Теги доступны после входа";
-      label.hidden = !!query && !tag.name.toLowerCase().includes(query);
-      if (!label.hidden) shown += 1;
+      if (match) shown += 1;
       const input = document.createElement("input");
       input.type = "checkbox";
       input.value = tag.id;
@@ -434,8 +445,11 @@ const UI = (() => {
       const meta = document.createElement("p");
       meta.className = "muted";
       meta.textContent = `${item.author} · ${fmt(item.updated_at)} · комментариев: ${item.comment_count}`;
+      const score = document.createElement("span");
+      score.className = "score";
+      showScore(score, item.score);
       const open = actionButton("Открыть", () => window.go(`gallery/${item.id}`));
-      pad.append(title, meta, open);
+      pad.append(title, meta, score, open);
       card.append(pad);
       box.append(card);
     }
@@ -448,6 +462,9 @@ const UI = (() => {
     document.getElementById("gallery-detail").hidden = false;
     document.getElementById("gallery-title").textContent = data.name;
     document.getElementById("gallery-author").textContent = `${data.author} · ${fmt(data.updated_at)}`;
+    showScore(document.getElementById("gallery-score"), data.score);
+    document.getElementById("vote-up").classList.toggle("active", data.my_vote === 1);
+    document.getElementById("vote-down").classList.toggle("active", data.my_vote === -1);
     const doc = IO.normalize(data.data);
     const canvas = document.getElementById("gallery-canvas");
     const scale = Math.min(1, 860 / (doc.cols * 16));
@@ -502,6 +519,21 @@ const UI = (() => {
     event.preventDefault();
     event.stopPropagation();
     if (document.getElementById("modal-auth").hidden) openAuth(el.getAttribute("data-auth"));
+  }
+
+  function showScore(el, score) {
+    const value = Number(score) || 0;
+    el.textContent = String(value);
+    el.classList.toggle("pos", value >= 0);
+    el.classList.toggle("neg", value < 0);
+  }
+
+  async function castVote(value) {
+    if (!App.user) { openAuth("Оценки доступны после входа"); return; }
+    const data = await API.vote(App.galleryMapId, value);
+    showScore(document.getElementById("gallery-score"), data.score);
+    document.getElementById("vote-up").classList.toggle("active", data.my_vote === 1);
+    document.getElementById("vote-down").classList.toggle("active", data.my_vote === -1);
   }
 
   function bindCombo(toggleId, panelId) {
@@ -628,6 +660,8 @@ const UI = (() => {
     });
     document.getElementById("gallery-sort").addEventListener("change", () => run(showGalleryList));
     document.getElementById("gallery-back").addEventListener("click", () => window.go("gallery"));
+    document.getElementById("vote-up").addEventListener("click", () => run(() => castVote(1)));
+    document.getElementById("vote-down").addEventListener("click", () => run(() => castVote(-1)));
     document.getElementById("comment-form").addEventListener("submit", (event) => {
       event.preventDefault();
       if (!App.user) { openAuth("Комментарии доступны после входа"); return; }

@@ -308,22 +308,6 @@ const Editor = {
     UI.renderLayers();
     this.draw();
   },
-  addLayer() {
-    if (!App.user) { UI.openAuth("Слои доступны после входа"); return; }
-    const kind = document.getElementById("layer-kind").value;
-    const names = { tiles: "Новый слой тайлов", objects: "Объекты" };
-    IO.arm(App.doc);
-    const layer = { id: IO.uid(), name: names[kind] || "Слой", kind, visible: true, locked: false };
-    if (kind === "tiles") layer.tiles = Array(App.doc.cols * App.doc.rows).fill(0);
-    else layer.items = [];
-    App.doc.layers.push(layer);
-    App.doc.activeLayerId = layer.id;
-    IO.commit(App.doc);
-    this.markDirty();
-    this.syncHistory();
-    UI.renderLayers();
-    this.draw();
-  },
   deleteSelection() {
     const found = IO.findItem(App.doc, App.selection);
     if (!found) return;
@@ -644,7 +628,6 @@ function bindEditor() {
   document.getElementById("export-jpg").addEventListener("click", () => UI.run(() => doExport(2, "image/jpeg")));
   document.getElementById("btn-gen").addEventListener("click", generate);
   document.getElementById("gen-accept").addEventListener("click", acceptGen);
-  document.getElementById("btn-add-layer").addEventListener("click", () => Editor.addLayer());
   document.getElementById("share-public").addEventListener("change", () => UI.run(async () => {
     const isPublic = document.getElementById("share-public").checked;
     try {

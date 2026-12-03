@@ -32,7 +32,7 @@ const IO = (() => {
     lava: { name: "Лава", variants: ["/static/textures/lava-0.png", "/static/textures/lava-1.png", "/static/textures/lava-2.png"] },
     decor: {
       name: "Декор",
-      labels: ["Ящик", "Бочка", "Зелье", "Щит", "Наковальня", "Молот", "Кости"],
+      labels: ["Ящик", "Бочка", "Зелье", "Щит", "Наковальня", "Молот"],
       variants: [
         "/static/textures/decor-0.png",
         "/static/textures/decor-1.png",
@@ -40,7 +40,6 @@ const IO = (() => {
         "/static/textures/decor-3.png",
         "/static/textures/decor-4.png",
         "/static/textures/decor-5.png",
-        "/static/textures/decor-6.png",
       ],
     },
   };

@@ -63,6 +63,13 @@ CREATE TABLE IF NOT EXISTS comments (
     created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS map_votes (
+    map_id INTEGER NOT NULL REFERENCES maps(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    value INTEGER NOT NULL CHECK (value IN (-1, 1)),
+    PRIMARY KEY (map_id, user_id)
+);
+
 CREATE INDEX IF NOT EXISTS idx_maps_owner ON maps(owner_id);
 CREATE INDEX IF NOT EXISTS idx_maps_public ON maps(is_public, updated_at);
 CREATE INDEX IF NOT EXISTS idx_comments_map ON comments(map_id);

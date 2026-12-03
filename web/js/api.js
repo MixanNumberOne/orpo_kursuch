@@ -61,6 +61,7 @@ const API = (() => {
     deleteAsset: (id) => request(`/api/assets/${id}`, { method: "DELETE" }),
     gallery: (sort) => request(`/api/gallery?sort=${encodeURIComponent(sort || "new")}`),
     galleryMap: (id) => request(`/api/gallery/${id}`),
+    vote: (id, value) => request(`/api/gallery/${id}/vote`, { method: "POST", body: { value } }),
     addComment: (id, text) => request(`/api/gallery/${id}/comments`, { method: "POST", body: { text } }),
     deleteComment: (id) => request(`/api/comments/${id}`, { method: "DELETE" }),
     notifications: () => request("/api/notifications"),
