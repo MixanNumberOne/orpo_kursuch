@@ -92,11 +92,15 @@ const IO = (() => {
     if (tile === 1) return 100;
     if (tile === 2 || (tile >= 4 && tile <= 9)) return 200;
     if (tile >= 100 && tile < 200) {
-      const mapped = WALL_MAP[tile - 100];
+      const index = tile - 100;
+      if (index < MATERIALS.walls.length) return tile;
+      const mapped = WALL_MAP[index];
       return mapped === undefined ? 100 : 100 + mapped;
     }
     if (tile >= 200 && tile < 300) {
-      const mapped = FLOOR_MAP[tile - 200];
+      const index = tile - 200;
+      if (index < MATERIALS.floors.length) return tile;
+      const mapped = FLOOR_MAP[index];
       return mapped === undefined ? 200 : 200 + mapped;
     }
     return 0;

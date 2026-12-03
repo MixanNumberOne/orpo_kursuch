@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf }}">
 <title>Dungeon Map Builder — карты подземелий</title>
-<link rel="stylesheet" href="/static/app.css?v=ui3">
+<link rel="stylesheet" href="/static/app.css?v=ui4">
 </head>
 <body class="app" data-page="editor">
 <header>
@@ -25,10 +25,8 @@
     <button id="btn-save" class="btn primary" type="button" data-auth="Сохранение в облако доступно после входа">Сохранить</button>
     <button id="btn-share" class="btn" type="button" data-auth="Ссылка для просмотра доступна после входа">Поделиться</button>
     <button id="btn-export" class="btn" type="button">Экспорт</button>
-    <button id="btn-bell" class="btn" type="button" hidden>Уведомления <span id="bell-count"></span></button>
     <div id="auth-box"></div>
   </div>
-  <div id="notif-panel" hidden></div>
 </header>
 
 <main>
@@ -36,7 +34,6 @@
     <aside class="tools">
       <button class="tool active" type="button" data-tool="wall">Стена</button>
       <button class="tool" type="button" data-tool="floor">Пол</button>
-      <button class="tool" type="button" data-tool="door">Дверь</button>
       <button class="tool" type="button" data-tool="empty">Ластик</button>
       <button class="tool" type="button" data-tool="chest" data-auth="Сундуки доступны после входа">Сундук</button>
       <button class="tool" type="button" data-tool="enemy" data-auth="Противники доступны после входа">Противник</button>
@@ -45,8 +42,6 @@
       <button class="tool" type="button" data-tool="lava" data-auth="Лава доступна после входа">Лава</button>
       <button class="tool" type="button" data-tool="decor" data-auth="Декор доступен после входа">Декор</button>
       <button class="tool" type="button" data-tool="select" data-auth="Выбор объектов доступен после входа">Выбор</button>
-      <button class="tool" type="button" data-tool="text" data-auth="Текстовые метки доступны после входа">Метка</button>
-      <button class="tool" type="button" data-tool="sprite" data-auth="Спрайты доступны после входа">Спрайт</button>
       <div id="palette"></div>
     </aside>
     <div class="stage">
@@ -64,7 +59,6 @@
         <button class="btn" type="button" data-tab="layers">Слои</button>
         <button class="btn" type="button" data-tab="grid">Сетка</button>
         <button class="btn" type="button" data-tab="gen">Генератор</button>
-        <button class="btn" type="button" data-tab="assets">Ассеты</button>
       </div>
       <div data-panel="map">
         <label>Название <input id="map-name" maxlength="80" value="Новая карта"></label>
@@ -73,7 +67,13 @@
         </label>
         <fieldset>
           <legend>Теги</legend>
-          <div id="map-tags"><p class="muted">Теги появятся после входа.</p></div>
+          <div class="combo" id="map-tags">
+            <button id="map-tags-toggle" class="btn combo-toggle" type="button" data-auth="Теги доступны после входа">Теги</button>
+            <div id="map-tags-panel" class="combo-panel" hidden>
+              <input id="map-tags-search" type="search" placeholder="Поиск тега" autocomplete="off">
+              <div id="map-tags-list"><p class="muted">Теги появятся после входа.</p></div>
+            </div>
+          </div>
         </fieldset>
         <label class="check"><input id="map-public" type="checkbox" data-auth="Публикация доступна после входа"> Публичная карта</label>
         <button id="btn-duplicate" class="btn" type="button" data-auth="Дублирование доступно после входа">Дублировать</button>
@@ -118,12 +118,6 @@
         <p id="gen-error" class="error"></p>
         <button id="btn-gen" class="btn primary" type="button" data-auth="Генерация случайной карты доступна после входа">Сгенерировать</button>
       </div>
-      <div data-panel="assets" hidden>
-        <label class="btn" data-auth="Загрузка текстур и спрайтов доступна после входа">Загрузить PNG или JPG
-          <input id="asset-file" type="file" accept="image/png,image/jpeg" hidden>
-        </label>
-        <div id="asset-list"></div>
-      </div>
     </aside>
   </section>
 
@@ -138,8 +132,13 @@
           <input id="new-folder" maxlength="40" placeholder="Новая папка">
           <button class="btn" type="submit">Создать папку</button>
         </form>
-        <button id="tag-all" class="btn side-nav active" type="button">Все теги</button>
-        <div id="library-tags"></div>
+        <div class="combo" id="library-tag-menu">
+          <button id="library-tag-toggle" class="btn combo-toggle" type="button">Все теги</button>
+          <div id="library-tag-panel" class="combo-panel" hidden>
+            <input id="library-tag-search" type="search" placeholder="Поиск тега" autocomplete="off">
+            <div id="library-tags"></div>
+          </div>
+        </div>
         <form id="tag-form">
           <input id="new-tag" maxlength="24" placeholder="Новый тег">
           <button class="btn" type="submit">Создать тег</button>

@@ -356,38 +356,6 @@ const Editor = {
     this.draw();
     document.getElementById("prop-text").focus();
   },
-  async placeAsset(asset, x, y) {
-    const layer = layerByKind("objects");
-    if (!layer) { UI.toast("Добавьте слой объектов", "error"); return; }
-    const src = await assetSource(asset);
-    IO.arm(App.doc);
-    const item = {
-      id: IO.uid(), kind: "sprite", x, y, w: 3, h: 3, assetId: asset.id,
-      src, name: asset.name, text: "", description: "",
-    };
-    layer.items.push(item);
-    IO.remember(App.doc);
-    App.doc.activeLayerId = layer.id;
-    App.selection = item.id;
-    IO.commit(App.doc);
-    this.markDirty();
-    this.syncHistory();
-    UI.renderLayers();
-    UI.showInspector();
-    this.draw();
-  },
-  async uploadAsset(file) {
-    if (!App.user) { UI.openAuth("Загрузка текстур и спрайтов доступна после входа"); return; }
-    if (!["image/png", "image/jpeg"].includes(file.type)) throw new Error("Допустимы только PNG и JPG");
-    if (file.size > 1.5 * 1024 * 1024) throw new Error("Файл больше допустимого размера");
-    const data = await API.uploadAsset(file);
-    data.asset.src = await blobToData(file);
-    App.assets.unshift(data.asset);
-    App.selectedAssetId = data.asset.id;
-    UI.renderAssets();
-    this.setTool("sprite");
-    UI.toast("Файл добавлен в палитру");
-  },
   async logout() {
     await API.logout();
     App.user = null;
@@ -395,29 +363,11 @@ const Editor = {
     App.shareToken = null;
     App.assets = [];
     UI.renderAuth();
-    UI.renderAssets();
     UI.renderTaxonomy();
     activate("editor");
     UI.toast("Вы вышли");
   },
 };
-
-function blobToData(blob) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error("Не удалось прочитать файл"));
-    reader.readAsDataURL(blob);
-  });
-}
-
-async function assetSource(asset) {
-  if (asset.src) return asset.src;
-  const response = await fetch(`/api/assets/${asset.id}/file`, { credentials: "same-origin" });
-  if (!response.ok) throw new Error("Не удалось прочитать файл");
-  asset.src = await blobToData(await response.blob());
-  return asset.src;
-}
 
 function activate(name) {
   for (const view of ["editor", "library", "gallery"]) {
@@ -631,12 +581,6 @@ function onPointerDown(event) {
     App.selection = null;
     UI.showInspector();
     Editor.draw();
-    return;
-  }
-  if (App.tool === "sprite") {
-    const asset = App.assets.find((item) => item.id === App.selectedAssetId);
-    if (!asset) { UI.toast("Выберите спрайт в палитре", "error"); return; }
-    Editor.placeAsset(asset, cell.x, cell.y).catch((err) => UI.toast(err.message, "error"));
   }
 }
 
@@ -684,15 +628,6 @@ function bindEditor() {
     UI.hideTooltip();
   });
   window.addEventListener("pointerup", onPointerUp);
-  canvas.addEventListener("dragover", (event) => event.preventDefault());
-  canvas.addEventListener("drop", (event) => {
-    event.preventDefault();
-    if (!App.user) { UI.openAuth("Свои текстуры доступны после входа"); return; }
-    const asset = App.assets.find((item) => item.id === event.dataTransfer.getData("text/plain"));
-    if (!asset) return;
-    const cell = cellFromEvent(event);
-    Editor.placeAsset(asset, cell.x, cell.y).catch((err) => UI.toast(err.message, "error"));
-  });
   document.querySelectorAll("[data-tool]").forEach((button) => {
     button.addEventListener("click", () => Editor.setTool(button.dataset.tool));
   });
@@ -757,7 +692,6 @@ function bindEditor() {
     event.returnValue = "";
   });
   window.addEventListener("hashchange", applyRoute);
-  window.addEventListener("focus", () => { if (App.user) UI.refreshNotes(false).catch(() => {}); });
 }
 
 async function bootView() {
@@ -862,11 +796,7 @@ async function bootApp() {
   }
   Editor.resetDocument();
   UI.renderAuth();
-  if (App.user) {
-    await UI.ensureTaxonomy();
-    await UI.loadAssets();
-    await UI.refreshNotes(false);
-  }
+  if (App.user) await UI.ensureTaxonomy();
   const mapId = new URLSearchParams(location.search).get("map");
   if (mapId) {
     if (App.user) await Editor.openMap(mapId).catch((err) => UI.toast(err.message, "error"));

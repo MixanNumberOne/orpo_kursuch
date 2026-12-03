@@ -56,8 +56,6 @@ const UI = (() => {
       App.user = data.user;
       renderAuth();
       await ensureTaxonomy();
-      await loadAssets();
-      await refreshNotes(false);
       const done = authSuccess;
       closeAuth();
       toast(authMode === "register" ? "Аккаунт создан" : "Вы вошли");
@@ -70,10 +68,8 @@ const UI = (() => {
   function renderAuth() {
     const box = document.getElementById("auth-box");
     box.innerHTML = "";
-    const bell = document.getElementById("btn-bell");
     if (!App.user) {
       document.body.classList.remove("is-auth");
-      bell.hidden = true;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "btn";
@@ -82,7 +78,6 @@ const UI = (() => {
       box.append(button);
     } else {
       document.body.classList.add("is-auth");
-      bell.hidden = false;
       const name = document.createElement("span");
       name.className = "user-name";
       name.textContent = App.user.username;
@@ -170,25 +165,42 @@ const UI = (() => {
     const current = App.folderId ? String(App.folderId) : "";
     select.innerHTML = `<option value="">Без папки</option>${App.folders.map((folder) => `<option value="${folder.id}">${escapeText(folder.name)}</option>`).join("")}`;
     select.value = App.folders.some((folder) => String(folder.id) === current) ? current : "";
-    const box = document.getElementById("map-tags");
-    box.innerHTML = "";
+    renderMapTags();
+  }
+
+  function renderMapTags() {
+    const list = document.getElementById("map-tags-list");
+    const toggle = document.getElementById("map-tags-toggle");
+    const query = (document.getElementById("map-tags-search").value || "").trim().toLowerCase();
+    const selected = App.tags.filter((tag) => App.tagIds.includes(tag.id)).map((tag) => tag.name);
+    toggle.textContent = selected.length ? selected.join(", ") : "Теги";
+    list.innerHTML = "";
     if (!App.tags.length) {
       const note = document.createElement("p");
       note.className = "muted";
       note.textContent = App.user ? "Тегов пока нет. Их можно создать в библиотеке." : "Теги появятся после входа.";
-      box.append(note);
+      list.append(note);
       return;
     }
+    let shown = 0;
     for (const tag of App.tags) {
       const label = document.createElement("label");
       label.className = "check";
       label.dataset.auth = "Теги доступны после входа";
+      label.hidden = !!query && !tag.name.toLowerCase().includes(query);
+      if (!label.hidden) shown += 1;
       const input = document.createElement("input");
       input.type = "checkbox";
       input.value = tag.id;
       input.checked = App.tagIds.includes(tag.id);
       label.append(input, document.createTextNode(tag.name));
-      box.append(label);
+      list.append(label);
+    }
+    if (!shown) {
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = "Ничего не найдено";
+      list.prepend(note);
     }
   }
 
@@ -229,59 +241,6 @@ const UI = (() => {
     tip.style.top = `${event.clientY + 14}px`;
   }
 
-  async function loadAssets() {
-    if (!App.user) { App.assets = []; renderAssets(); return; }
-    const data = await API.assets();
-    App.assets = data.items;
-    renderAssets();
-  }
-
-  function renderAssets() {
-    const list = document.getElementById("asset-list");
-    list.innerHTML = "";
-    if (!App.assets.length) {
-      const note = document.createElement("p");
-      note.className = "muted";
-      note.textContent = App.user ? "Своих файлов пока нет." : "Загрузка доступна после входа.";
-      list.append(note);
-      return;
-    }
-    for (const asset of App.assets) {
-      const row = document.createElement("div");
-      row.className = `asset${asset.id === App.selectedAssetId ? " selected" : ""}`;
-      row.draggable = true;
-      row.addEventListener("dragstart", (event) => {
-        event.dataTransfer.setData("text/plain", asset.id);
-        event.dataTransfer.effectAllowed = "copy";
-      });
-      row.addEventListener("click", () => {
-        App.selectedAssetId = asset.id;
-        Editor.setTool("sprite");
-        renderAssets();
-      });
-      const img = document.createElement("img");
-      img.alt = asset.name;
-      img.src = asset.src || `/api/assets/${asset.id}/file`;
-      const name = document.createElement("span");
-      name.textContent = asset.name;
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "btn tiny danger";
-      del.textContent = "✕";
-      del.title = "Удалить из палитры";
-      del.addEventListener("click", (event) => {
-        event.stopPropagation();
-        run(async () => {
-          await API.deleteAsset(asset.id);
-          App.assets = App.assets.filter((item) => item.id !== asset.id);
-          renderAssets();
-        });
-      });
-      row.append(img, name, del);
-      list.append(row);
-    }
-  }
-
   async function loadLibrary() {
     await ensureTaxonomy();
     const data = await API.maps(App.libraryFolder, App.libraryTag);
@@ -301,7 +260,8 @@ const UI = (() => {
   function renderLibraryFilters() {
     document.getElementById("folder-all").classList.toggle("active", App.libraryFolder === "all");
     document.getElementById("folder-root").classList.toggle("active", App.libraryFolder === "root");
-    document.getElementById("tag-all").classList.toggle("active", !App.libraryTag);
+    const currentTag = App.tags.find((tag) => tag.id === App.libraryTag);
+    document.getElementById("library-tag-toggle").textContent = currentTag ? currentTag.name : "Все теги";
     const folders = document.getElementById("library-folders");
     folders.innerHTML = "";
     for (const folder of App.folders) {
@@ -339,15 +299,38 @@ const UI = (() => {
       folders.append(row);
     }
     const tags = document.getElementById("library-tags");
+    const query = (document.getElementById("library-tag-search").value || "").trim().toLowerCase();
     tags.innerHTML = "";
-    for (const tag of App.tags) {
+    const all = document.createElement("button");
+    all.type = "button";
+    all.className = `btn side-nav${!App.libraryTag ? " active" : ""}`;
+    all.textContent = "Все теги";
+    all.hidden = !!query && !"все теги".includes(query);
+    all.addEventListener("click", () => {
+      App.libraryTag = null;
+      document.getElementById("library-tag-panel").hidden = true;
+      run(loadLibrary);
+    });
+    tags.append(all);
+    const visibleTags = App.tags.filter((tag) => !query || tag.name.toLowerCase().includes(query));
+    if (!visibleTags.length && query) {
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = "Ничего не найдено";
+      tags.append(note);
+    }
+    for (const tag of visibleTags) {
       const row = document.createElement("div");
       row.className = "row";
       const filter = document.createElement("button");
       filter.type = "button";
       filter.className = `btn side-nav${App.libraryTag === tag.id ? " active" : ""}`;
       filter.textContent = tag.name;
-      filter.addEventListener("click", () => { App.libraryTag = tag.id; run(loadLibrary); });
+      filter.addEventListener("click", () => {
+        App.libraryTag = tag.id;
+        document.getElementById("library-tag-panel").hidden = true;
+        run(loadLibrary);
+      });
       const del = document.createElement("button");
       del.type = "button";
       del.className = "btn tiny danger";
@@ -415,39 +398,6 @@ const UI = (() => {
     button.textContent = text;
     button.addEventListener("click", () => run(fn));
     return button;
-  }
-
-  async function refreshNotes(toggle) {
-    if (!App.user) return;
-    const data = await API.notifications();
-    App.notes = data.items;
-    document.getElementById("bell-count").textContent = data.items.length ? String(data.items.length) : "";
-    const panel = document.getElementById("notif-panel");
-    panel.innerHTML = "";
-    if (!data.items.length) {
-      const note = document.createElement("p");
-      note.className = "muted";
-      note.textContent = "Комментариев к вашим картам пока нет";
-      panel.append(note);
-    }
-    for (const note of data.items) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "notif";
-      const title = document.createElement("strong");
-      title.textContent = `${note.author} · ${note.map_name}`;
-      const text = document.createElement("span");
-      text.textContent = note.text;
-      const time = document.createElement("time");
-      time.textContent = fmt(note.created_at);
-      button.append(title, text, time);
-      button.addEventListener("click", () => {
-        panel.hidden = true;
-        run(() => Editor.openMap(note.map_id));
-      });
-      panel.append(button);
-    }
-    if (toggle) panel.hidden = !panel.hidden;
   }
 
   async function showGalleryList() {
@@ -554,6 +504,21 @@ const UI = (() => {
     if (document.getElementById("modal-auth").hidden) openAuth(el.getAttribute("data-auth"));
   }
 
+  function bindCombo(toggleId, panelId) {
+    const toggle = document.getElementById(toggleId);
+    const panel = document.getElementById(panelId);
+    toggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const willOpen = panel.hidden;
+      document.querySelectorAll(".combo-panel").forEach((item) => { item.hidden = true; });
+      panel.hidden = !willOpen;
+      if (willOpen) {
+        const field = panel.querySelector("input");
+        if (field) field.focus();
+      }
+    });
+  }
+
   function bind() {
     document.addEventListener("click", blockPremium, true);
     document.addEventListener("pointerdown", blockPremium, true);
@@ -566,7 +531,14 @@ const UI = (() => {
     document.getElementById("btn-nav-editor").addEventListener("click", () => window.go("editor"));
     document.getElementById("btn-nav-library").addEventListener("click", () => window.go("library"));
     document.getElementById("btn-nav-gallery").addEventListener("click", () => window.go("gallery"));
-    document.getElementById("btn-bell").addEventListener("click", () => run(() => refreshNotes(true)));
+    bindCombo("map-tags-toggle", "map-tags-panel");
+    bindCombo("library-tag-toggle", "library-tag-panel");
+    document.addEventListener("click", (event) => {
+      if (event.target.closest(".combo")) return;
+      document.querySelectorAll(".combo-panel").forEach((panel) => { panel.hidden = true; });
+    });
+    document.getElementById("map-tags-search").addEventListener("input", renderMapTags);
+    document.getElementById("library-tag-search").addEventListener("input", renderLibraryFilters);
     document.querySelectorAll("[data-tab]").forEach((button) => {
       button.addEventListener("click", () => {
         document.querySelectorAll("[data-tab]").forEach((item) => item.classList.toggle("active", item === button));
@@ -580,9 +552,11 @@ const UI = (() => {
       App.folderId = value ? Number(value) : null;
       Editor.markDirty();
     });
-    document.getElementById("map-tags").addEventListener("change", () => {
-      if (App.syncing) return;
+    document.getElementById("map-tags").addEventListener("change", (event) => {
+      if (App.syncing || event.target.type !== "checkbox") return;
       App.tagIds = [...document.querySelectorAll("#map-tags input:checked")].map((input) => Number(input.value));
+      const selected = App.tags.filter((tag) => App.tagIds.includes(tag.id)).map((tag) => tag.name);
+      document.getElementById("map-tags-toggle").textContent = selected.length ? selected.join(", ") : "Теги";
       Editor.markDirty();
     });
     document.getElementById("map-public").addEventListener("change", () => { if (!App.syncing) Editor.markDirty(); });
@@ -632,7 +606,6 @@ const UI = (() => {
     document.getElementById("prop-delete").addEventListener("click", () => Editor.deleteSelection());
     document.getElementById("folder-all").addEventListener("click", () => { App.libraryFolder = "all"; run(loadLibrary); });
     document.getElementById("folder-root").addEventListener("click", () => { App.libraryFolder = "root"; run(loadLibrary); });
-    document.getElementById("tag-all").addEventListener("click", () => { App.libraryTag = null; run(loadLibrary); });
     document.getElementById("folder-form").addEventListener("submit", (event) => {
       event.preventDefault();
       const input = document.getElementById("new-folder");
@@ -665,11 +638,6 @@ const UI = (() => {
         await openGalleryMap(App.galleryMapId);
       });
     });
-    document.getElementById("asset-file").addEventListener("change", (event) => {
-      const file = event.target.files && event.target.files[0];
-      event.target.value = "";
-      if (file) run(() => Editor.uploadAsset(file));
-    });
     document.getElementById("export-close").addEventListener("click", () => { document.getElementById("modal-export").hidden = true; });
     document.getElementById("share-close").addEventListener("click", () => { document.getElementById("modal-share").hidden = true; });
     document.getElementById("gen-cancel").addEventListener("click", () => { document.getElementById("modal-gen").hidden = true; App.previewDoc = null; });
@@ -682,7 +650,7 @@ const UI = (() => {
 
   return {
     toast, run, openAuth, closeAuth, renderAuth, renderLayers, syncGrid, renderTaxonomy,
-    ensureTaxonomy, showInspector, hideTooltip, showTooltip, loadAssets, renderAssets,
-    loadLibrary, refreshNotes, showGalleryList, openGalleryMap, bind,
+    ensureTaxonomy, showInspector, hideTooltip, showTooltip,
+    loadLibrary, showGalleryList, openGalleryMap, bind,
   };
 })();
