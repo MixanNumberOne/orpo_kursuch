@@ -99,7 +99,8 @@ const UI = (() => {
   function renderLayers() {
     const list = document.getElementById("layer-list");
     list.innerHTML = "";
-    App.doc.layers.forEach((layer, index) => {
+    const ordered = App.doc.layers.map((layer, index) => ({ layer, index })).reverse();
+    ordered.forEach(({ layer, index }) => {
       const row = document.createElement("div");
       row.className = `layer${layer.id === App.doc.activeLayerId ? " active" : ""}`;
       row.addEventListener("click", () => {
