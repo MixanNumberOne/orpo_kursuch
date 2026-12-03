@@ -62,6 +62,9 @@ def create_tag(uid, name):
     name = required_name(name, limit=24)
     try:
         with db() as conn:
+            row = conn.execute("SELECT is_admin FROM users WHERE id = ?", (uid,)).fetchone()
+            if row is None or not row["is_admin"]:
+                raise ApiError("Теги создаёт только администратор", 403)
             tag_id = repo.create_tag(conn, uid, name)
     except sqlite3.IntegrityError:
         raise ApiError("Такой тег уже есть", 409) from None

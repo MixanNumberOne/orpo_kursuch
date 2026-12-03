@@ -256,7 +256,7 @@ const IO = (() => {
       const kind = layer.kind === "objects" ? "objects" : "tiles";
       const base = {
         id: layer.id || uid(),
-        name: layer.name || "Слой",
+        name: layer.name || "Карта",
         kind,
         visible: layer.visible !== false,
         locked: !!layer.locked,

@@ -118,9 +118,7 @@ const Editor = {
     this.syncStatus();
   },
   syncStatus() {
-    const layer = App.doc.layers.find((item) => item.id === App.doc.activeLayerId);
     document.getElementById("st-tool").textContent = toolCaption(App.tool);
-    document.getElementById("st-layer").textContent = layer ? layer.name : "—";
     document.getElementById("st-dirty").textContent = App.dirty ? "есть несохранённые изменения" : (App.mapId ? "сохранено" : "новая карта");
   },
   syncHistory() {
@@ -296,7 +294,7 @@ const Editor = {
     const tiles = App.doc.layers.filter((layer) => layer.kind === "tiles");
     const layer = App.doc.layers.find((item) => item.id === id);
     if (layer && layer.kind === "tiles" && tiles.length === 1) {
-      UI.toast("Нельзя удалить единственный слой тайлов", "error");
+      UI.toast("Эту часть карты нельзя убрать", "error");
       return;
     }
     IO.arm(App.doc);
@@ -322,7 +320,7 @@ const Editor = {
   },
   placeLabel(x, y) {
     const layer = layerByKind("objects");
-    if (!layer) { UI.toast("Добавьте слой объектов", "error"); return; }
+    if (!layer) { UI.toast("Объекты сейчас недоступны", "error"); return; }
     layer.visible = true;
     IO.arm(App.doc);
     const item = {
@@ -354,9 +352,11 @@ const Editor = {
 };
 
 function activate(name) {
-  for (const view of ["editor", "library", "gallery"]) {
-    document.getElementById(`view-${view}`).classList.toggle("active", view === name);
-    document.getElementById(`btn-nav-${view}`).classList.toggle("active", view === name);
+  for (const view of ["editor", "library", "gallery", "account", "admin"]) {
+    const section = document.getElementById(`view-${view}`);
+    const button = document.getElementById(`btn-nav-${view}`);
+    if (section) section.classList.toggle("active", view === name);
+    if (button) button.classList.toggle("active", view === name);
   }
 }
 
@@ -369,6 +369,8 @@ window.go = go;
 function applyRoute() {
   const hash = location.hash.replace(/^#/, "");
   if (hash === "library") { enterLibrary(); return; }
+  if (hash === "account") { enterAccount(); return; }
+  if (hash === "admin") { enterAdmin(); return; }
   if (hash === "gallery" || hash.startsWith("gallery/")) { enterGallery(hash); return; }
   activate("editor");
   if (App.doc) Editor.draw();
@@ -382,6 +384,26 @@ function enterLibrary() {
   }
   activate("library");
   UI.loadLibrary().catch((err) => UI.toast(err.message, "error"));
+}
+
+function enterAccount() {
+  if (!App.user) {
+    UI.openAuth("Личный кабинет доступен после входа", () => enterAccount());
+    activate("editor");
+    return;
+  }
+  activate("account");
+  UI.loadAccount().catch((err) => UI.toast(err.message, "error"));
+}
+
+function enterAdmin() {
+  if (!App.user || !App.user.is_admin) {
+    UI.toast("Панель доступна только администратору", "error");
+    activate("editor");
+    return;
+  }
+  activate("admin");
+  UI.loadAdmin().catch((err) => UI.toast(err.message, "error"));
 }
 
 function enterGallery(hash) {
@@ -531,7 +553,7 @@ function onPointerDown(event) {
   if (IO.OBJECTS[App.tool]) {
     const layer = layerByKind("objects");
     if (!layer || layer.locked) {
-      UI.toast(layer ? "Слой объектов заблокирован" : "Добавьте слой объектов", "error");
+      UI.toast("Объекты сейчас недоступны", "error");
       return;
     }
     IO.arm(App.doc);
@@ -542,7 +564,7 @@ function onPointerDown(event) {
   }
   if (TILE_TOOLS.has(App.tool)) {
     const layer = currentTileLayer();
-    if (!layer) { UI.toast(App.user ? "Выберите незаблокированный слой тайлов" : "Нет слоя для рисования", "error"); return; }
+    if (!layer) { UI.toast("Рисование сейчас недоступно", "error"); return; }
     IO.arm(App.doc);
     App.painting = true;
     App.prevX = cell.x;

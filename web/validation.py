@@ -19,6 +19,22 @@ def clean_username(value):
     return value.strip()
 
 
+def clean_email(value):
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ApiError("Некорректная почта")
+    email = value.strip()
+    if not email:
+        return ""
+    if len(email) > 120 or email.count("@") != 1 or any(ch.isspace() for ch in email):
+        raise ApiError("Некорректная почта")
+    name, domain = email.split("@")
+    if not name or "." not in domain or domain.startswith(".") or domain.endswith("."):
+        raise ApiError("Некорректная почта")
+    return email
+
+
 def clean_password(value):
     if not isinstance(value, str) or not (4 <= len(value) <= 128):
         raise ApiError("Пароль должен быть от 4 до 128 символов")
@@ -92,29 +108,29 @@ def validate_doc(data):
         return "Некорректный размер карты"
     layers = data.get("layers")
     if not isinstance(layers, list) or not (1 <= len(layers) <= 24):
-        return "Нужен хотя бы один слой"
+        return "Карта пустая"
     need = cols * rows
     tiles_found = False
     for layer in layers:
         if not isinstance(layer, dict):
-            return "Некорректный слой"
+            return "Некорректные данные карты"
         kind = layer.get("kind")
         if kind == "tiles":
             tiles_found = True
             tiles = layer.get("tiles")
             if not isinstance(tiles, list) or len(tiles) != need:
-                return "Слой тайлов не совпадает с размером карты"
+                return "Размер карты не совпадает с клетками"
             for tile in tiles:
                 if not valid_tile(tile):
                     return "Некорректная клетка карты"
         elif kind == "objects":
             items = layer.get("items", [])
             if not isinstance(items, list) or len(items) > 400:
-                return "Слишком много объектов на слое"
+                return "Слишком много объектов"
         else:
-            return "Неизвестный тип слоя"
+            return "Некорректные данные карты"
     if not tiles_found:
-        return "Нужен слой тайлов"
+        return "В карте нет клеток"
     history = data.get("history")
     if history is not None:
         if not isinstance(history, dict):

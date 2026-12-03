@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf }}">
 <title>Dungeon Map Builder — карты подземелий</title>
-<link rel="stylesheet" href="/static/app.css?v=ui5">
+<link rel="stylesheet" href="/static/app.css?v=ui6">
 </head>
 <body class="app" data-page="editor">
 <header>
@@ -17,6 +17,8 @@
     <button id="btn-nav-editor" class="btn active" type="button">Редактор</button>
     <button id="btn-nav-library" class="btn" type="button">Мои карты</button>
     <button id="btn-nav-gallery" class="btn" type="button">Галерея</button>
+    <button id="btn-nav-account" class="btn" type="button">Кабинет</button>
+    <button id="btn-nav-admin" class="btn" type="button" hidden>Админ</button>
   </nav>
   <div class="toolbar">
     <button id="btn-new" class="btn" type="button">Новая</button>
@@ -48,7 +50,6 @@
       <div class="canvas-wrap"><canvas id="map" width="640" height="384"></canvas></div>
       <div id="statusbar">
         <span>инструмент: <b id="st-tool">стена</b></span>
-        <span>слой: <b id="st-layer">Стены и пол</b></span>
         <span>курсор: <b id="st-pos">—</b></span>
         <span id="st-dirty">новая карта</span>
       </div>
@@ -56,7 +57,6 @@
     <aside class="side">
       <div class="tabs">
         <button class="btn active" type="button" data-tab="map">Карта</button>
-        <button class="btn" type="button" data-tab="layers">Слои</button>
         <button class="btn" type="button" data-tab="grid">Сетка</button>
         <button class="btn" type="button" data-tab="gen">Генератор</button>
       </div>
@@ -83,9 +83,6 @@
           <label>Описание <textarea id="prop-desc" maxlength="400" placeholder="Всплывающая подсказка"></textarea></label>
           <button id="prop-delete" class="btn danger" type="button">Удалить объект</button>
         </div>
-      </div>
-      <div data-panel="layers" hidden>
-        <div id="layer-list"></div>
       </div>
       <div data-panel="grid" hidden>
         <label class="check"><input id="grid-show" type="checkbox" checked data-auth="Настройка сетки доступна после входа"> Показывать сетку</label>
@@ -132,10 +129,6 @@
             <div id="library-tags"></div>
           </div>
         </div>
-        <form id="tag-form">
-          <input id="new-tag" maxlength="24" placeholder="Новый тег">
-          <button class="btn" type="submit">Создать тег</button>
-        </form>
       </aside>
       <div id="library-maps" class="cards"></div>
     </div>
@@ -168,6 +161,58 @@
         <textarea id="comment-text" maxlength="1000" placeholder="Комментарий к карте"></textarea>
         <button id="comment-send" class="btn primary" type="submit" data-auth="Комментарии доступны после входа">Отправить</button>
       </form>
+    </div>
+  </section>
+
+  <section id="view-account" class="view">
+    <div class="panel-head"><h2>Личный кабинет</h2></div>
+    <div class="account-grid">
+      <div class="profile-card">
+        <p id="account-role" class="muted"></p>
+        <p id="account-since" class="muted"></p>
+        <form id="account-login-form">
+          <label>Логин <input id="account-login" required minlength="3" maxlength="32" autocomplete="username"></label>
+          <button class="btn" type="submit">Сменить логин</button>
+        </form>
+        <form id="account-email-form">
+          <label>Почта <input id="account-email" type="email" maxlength="120" autocomplete="email" placeholder="name@example.com"></label>
+          <button class="btn" type="submit">Сменить почту</button>
+        </form>
+        <form id="account-password-form">
+          <label>Текущий пароль <input id="account-current" type="password" required minlength="4" maxlength="128" autocomplete="current-password"></label>
+          <label>Новый пароль <input id="account-new" type="password" required minlength="4" maxlength="128" autocomplete="new-password"></label>
+          <button class="btn" type="submit">Сменить пароль</button>
+        </form>
+      </div>
+      <div>
+        <h3>Мои карты</h3>
+        <div id="account-maps" class="cards"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-admin" class="view">
+    <div class="panel-head"><h2>Панель администратора</h2></div>
+    <div class="admin-layout">
+      <section class="admin-block">
+        <h3>Теги</h3>
+        <form id="admin-tag-form" class="row">
+          <input id="admin-tag" maxlength="24" placeholder="Новый тег" required>
+          <button class="btn" type="submit">Создать тег</button>
+        </form>
+      </section>
+      <section class="admin-block">
+        <h3>Пользователи</h3>
+        <div id="admin-users"></div>
+      </section>
+      <section class="admin-block">
+        <h3>Карты</h3>
+        <div id="admin-maps"></div>
+      </section>
+      <section class="admin-block">
+        <h3>Комментарии</h3>
+        <div id="admin-comments"></div>
+      </section>
     </div>
   </section>
 </main>

@@ -37,10 +37,7 @@ def delete_folder(conn, uid, folder_id):
 
 
 def list_tags(conn, uid):
-    return conn.execute(
-        "SELECT id, name FROM tags WHERE user_id = ? ORDER BY name",
-        (uid,),
-    ).fetchall()
+    return conn.execute("SELECT id, name FROM tags ORDER BY name").fetchall()
 
 
 def create_tag(conn, uid, name):
@@ -104,8 +101,8 @@ def set_tags(conn, map_id, uid, tag_ids):
     if unique:
         marks = ",".join("?" * len(unique))
         rows = conn.execute(
-            f"SELECT id FROM tags WHERE user_id = ? AND id IN ({marks})",
-            [uid, *unique],
+            f"SELECT id FROM tags WHERE id IN ({marks})",
+            unique,
         ).fetchall()
         if len(rows) != len(unique):
             raise ApiError("Тег не найден", 404)

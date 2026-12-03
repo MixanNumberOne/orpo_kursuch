@@ -89,17 +89,20 @@ const UI = (() => {
       box.append(name, button);
     }
     Editor.syncHistory();
+    const adminNav = document.getElementById("btn-nav-admin");
+    if (adminNav) adminNav.hidden = !(App.user && App.user.is_admin);
   }
 
   function renderLayers() {
     const list = document.getElementById("layer-list");
+    if (!list || !App.doc) return;
     list.innerHTML = "";
     const ordered = App.doc.layers.map((layer, index) => ({ layer, index })).reverse();
     ordered.forEach(({ layer, index }) => {
       const row = document.createElement("div");
       row.className = `layer${layer.id === App.doc.activeLayerId ? " active" : ""}`;
       row.addEventListener("click", () => {
-        if (!App.user) { openAuth("Слои доступны после входа"); return; }
+        if (!App.user) { openAuth("Это доступно после входа"); return; }
         App.doc.activeLayerId = layer.id;
         renderLayers();
         Editor.syncStatus();
@@ -115,7 +118,7 @@ const UI = (() => {
       name.addEventListener("focus", () => { if (App.user) IO.arm(App.doc); });
       name.addEventListener("input", () => {
         if (!App.user) return;
-        layer.name = name.value.trim() || "Слой";
+        layer.name = name.value.trim() || "Карта";
         Editor.markDirty();
       });
       name.addEventListener("blur", () => { if (IO.commit(App.doc)) Editor.syncHistory(); });
@@ -126,7 +129,7 @@ const UI = (() => {
         eye, lock, name, kind,
         iconButton("Поверх", () => Editor.moveLayer(index, 1), "↑"),
         iconButton("Под", () => Editor.moveLayer(index, -1), "↓"),
-        iconButton("Удалить слой", () => Editor.deleteLayer(layer.id), "✕"),
+        iconButton("Удалить", () => Editor.deleteLayer(layer.id), "✕"),
       );
       list.append(row);
     });
@@ -140,7 +143,7 @@ const UI = (() => {
     button.textContent = text || title;
     button.addEventListener("click", (event) => {
       event.stopPropagation();
-      if (!App.user) { openAuth("Слои доступны после входа"); return; }
+      if (!App.user) { openAuth("Это доступно после входа"); return; }
       onClick();
     });
     return button;
@@ -178,7 +181,7 @@ const UI = (() => {
     if (!App.tags.length) {
       const note = document.createElement("p");
       note.className = "muted";
-      note.textContent = App.user ? "Тегов пока нет. Их можно создать в библиотеке." : "Теги появятся после входа.";
+      note.textContent = App.user ? "Тегов пока нет. Их создаёт администратор." : "Теги появятся после входа.";
       list.append(note);
       return;
     }
@@ -342,18 +345,22 @@ const UI = (() => {
         document.getElementById("library-tag-panel").hidden = true;
         run(loadLibrary);
       });
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "btn tiny danger";
-      del.textContent = "✕";
-      del.addEventListener("click", () => run(async () => {
-        if (!confirm(`Удалить тег «${tag.name}»?`)) return;
-        await API.deleteTag(tag.id);
-        if (App.libraryTag === tag.id) App.libraryTag = null;
-        App.tagIds = App.tagIds.filter((id) => id !== tag.id);
-        await loadLibrary();
-      }));
-      row.append(filter, del);
+      if (App.user && App.user.is_admin) {
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn tiny danger";
+        del.textContent = "✕";
+        del.addEventListener("click", () => run(async () => {
+          if (!confirm(`Удалить тег «${tag.name}»?`)) return;
+          await API.deleteTag(tag.id);
+          if (App.libraryTag === tag.id) App.libraryTag = null;
+          App.tagIds = App.tagIds.filter((id) => id !== tag.id);
+          await loadLibrary();
+        }));
+        row.append(filter, del);
+      } else {
+        row.append(filter);
+      }
       tags.append(row);
     }
   }
@@ -536,6 +543,85 @@ const UI = (() => {
     document.getElementById("vote-down").classList.toggle("active", data.my_vote === -1);
   }
 
+  async function loadAccount() {
+    const data = await API.account();
+    App.user = data.user;
+    renderAuth();
+    document.getElementById("account-login").value = data.user.username;
+    document.getElementById("account-email").value = data.user.email || "";
+    document.getElementById("account-role").textContent = data.user.is_admin ? "Администратор" : "Пользователь";
+    document.getElementById("account-since").textContent = data.user.created_at ? `С ${fmt(data.user.created_at)}` : "";
+    const maps = await API.maps("all");
+    const box = document.getElementById("account-maps");
+    box.innerHTML = "";
+    if (!maps.items.length) {
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = "Карт пока нет. Сохраните карту из редактора.";
+      box.append(note);
+      return;
+    }
+    for (const item of maps.items) box.append(mapCard(item));
+  }
+
+  function adminLine(text, button) {
+    const row = document.createElement("div");
+    row.className = "admin-row";
+    const label = document.createElement("span");
+    label.textContent = text;
+    row.append(label);
+    if (button) row.append(button);
+    return row;
+  }
+
+  async function loadAdmin() {
+    const data = await API.adminOverview();
+    const users = document.getElementById("admin-users");
+    const maps = document.getElementById("admin-maps");
+    const comments = document.getElementById("admin-comments");
+    users.innerHTML = "";
+    maps.innerHTML = "";
+    comments.innerHTML = "";
+    for (const user of data.users) {
+      const title = `${user.username}${user.email ? ` · ${user.email}` : ""}${user.is_admin ? " · администратор" : ""}`;
+      let button = null;
+      if (!App.user || user.id !== App.user.id) {
+        button = actionButton("Удалить", async () => {
+          if (!confirm(`Удалить пользователя «${user.username}» и его карты?`)) return;
+          await API.deleteUser(user.id);
+          toast("Пользователь удалён");
+          await loadAdmin();
+        }, true);
+      }
+      users.append(adminLine(title, button));
+    }
+    for (const map of data.maps) {
+      const title = `${map.name} · ${map.owner}${map.is_public ? " · публичная" : " · скрыта"}`;
+      const button = map.is_public
+        ? actionButton("Скрыть", async () => {
+          await API.hideMap(map.id);
+          toast("Карта скрыта");
+          await loadAdmin();
+        })
+        : null;
+      maps.append(adminLine(title, button));
+    }
+    if (!data.comments.length) {
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = "Комментариев нет";
+      comments.append(note);
+    }
+    for (const comment of data.comments) {
+      const button = actionButton("Удалить", async () => {
+        await API.deleteAdminComment(comment.id);
+        toast("Комментарий удалён");
+        await loadAdmin();
+      }, true);
+      comments.append(adminLine(`${comment.author} · ${comment.map_name}: ${comment.text}`, button));
+    }
+  }
+
   function bindCombo(toggleId, panelId) {
     const toggle = document.getElementById(toggleId);
     const panel = document.getElementById(panelId);
@@ -563,6 +649,8 @@ const UI = (() => {
     document.getElementById("btn-nav-editor").addEventListener("click", () => window.go("editor"));
     document.getElementById("btn-nav-library").addEventListener("click", () => window.go("library"));
     document.getElementById("btn-nav-gallery").addEventListener("click", () => window.go("gallery"));
+    document.getElementById("btn-nav-account").addEventListener("click", () => window.go("account"));
+    document.getElementById("btn-nav-admin").addEventListener("click", () => window.go("admin"));
     bindCombo("map-tags-toggle", "map-tags-panel");
     bindCombo("library-tag-toggle", "library-tag-panel");
     document.addEventListener("click", (event) => {
@@ -648,14 +736,43 @@ const UI = (() => {
         await loadLibrary();
       });
     });
-    document.getElementById("tag-form").addEventListener("submit", (event) => {
+    document.getElementById("account-login-form").addEventListener("submit", (event) => {
       event.preventDefault();
-      const input = document.getElementById("new-tag");
+      run(async () => {
+        const data = await API.changeUsername(document.getElementById("account-login").value.trim());
+        App.user = data.user;
+        renderAuth();
+        toast("Логин изменён");
+      });
+    });
+    document.getElementById("account-email-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      run(async () => {
+        const data = await API.changeEmail(document.getElementById("account-email").value.trim());
+        App.user = data.user;
+        toast("Почта изменена");
+      });
+    });
+    document.getElementById("account-password-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const current = document.getElementById("account-current");
+      const next = document.getElementById("account-new");
+      run(async () => {
+        await API.changePassword(current.value, next.value);
+        current.value = "";
+        next.value = "";
+        toast("Пароль изменён");
+      });
+    });
+    document.getElementById("admin-tag-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.getElementById("admin-tag");
       run(async () => {
         await API.createTag(input.value.trim());
         input.value = "";
         toast("Тег создан");
-        await loadLibrary();
+        await ensureTaxonomy();
+        await loadAdmin();
       });
     });
     document.getElementById("gallery-sort").addEventListener("change", () => run(showGalleryList));
@@ -685,6 +802,6 @@ const UI = (() => {
   return {
     toast, run, openAuth, closeAuth, renderAuth, renderLayers, syncGrid, renderTaxonomy,
     ensureTaxonomy, showInspector, hideTooltip, showTooltip,
-    loadLibrary, showGalleryList, openGalleryMap, bind,
+    loadLibrary, loadAccount, loadAdmin, showGalleryList, openGalleryMap, bind,
   };
 })();

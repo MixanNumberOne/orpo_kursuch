@@ -7,6 +7,7 @@ from flask import Flask
 from config import BASE_DIR
 from db import init_db, secret_key
 from errors import register_error_handlers
+from routes.admin import admin
 from routes.assets import assets
 from routes.auth import auth
 from routes.gallery import gallery
@@ -36,6 +37,7 @@ app.register_blueprint(auth)
 app.register_blueprint(library_routes)
 app.register_blueprint(assets)
 app.register_blueprint(gallery)
+app.register_blueprint(admin)
 
 init_db()
 

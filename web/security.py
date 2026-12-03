@@ -33,6 +33,26 @@ def auth_required(fn):
     return wrapper
 
 
+def admin_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if request.method in UNSAFE:
+            require_csrf()
+        uid = session.get("user_id")
+        if not uid:
+            raise ApiError("Требуется авторизация", 401)
+        with db() as conn:
+            row = conn.execute("SELECT is_admin FROM users WHERE id = ?", (uid,)).fetchone()
+        if row is None:
+            session.pop("user_id", None)
+            raise ApiError("Требуется авторизация", 401)
+        if not row["is_admin"]:
+            raise ApiError("Недостаточно прав", 403)
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
 def register_security(app):
     @app.before_request
     def ensure_csrf():
