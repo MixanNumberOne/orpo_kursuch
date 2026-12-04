@@ -1,0 +1,4 @@
+.tooltip {
+  position: fixed; z-index: 30; pointer-events: none; max-width: 260px;
+  background: #171c24; border: 1px solid #2e3846; border-radius: 6px; padding: 6px 8px; font-size: 12px;
+}

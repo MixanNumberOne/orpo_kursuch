@@ -1,0 +1,9 @@
+.view { display: none; flex: 1; min-height: 0; }
+.view--active { display: flex; }
+#view-editor.view--active { flex-direction: row; }
+#view-library.view--active, #view-gallery.view--active { flex-direction: column; }
+#view-account.view--active, #view-admin.view--active { overflow: auto; }
+
+@media (max-width: 720px) {
+  #view-editor.view--active { flex-direction: column; }
+}

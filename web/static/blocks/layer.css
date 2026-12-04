@@ -1,0 +1,4 @@
+.layer { display: flex; gap: 4px; align-items: center; padding: 4px; border: 1px solid transparent; border-radius: 6px; margin-bottom: 4px; }
+.layer--active { border-color: #2e3846; background: #171c24; }
+.layer__name { flex: 1; min-width: 0; }
+.layer__kind { font-size: 11px; color: #8e9aab; }

@@ -1,0 +1,11 @@
+.admin__layout { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 28px; }
+.admin__block {
+  background: #171c24; border: 1px solid #242b36; border-radius: 8px; padding: 14px;
+}
+.admin__row {
+  display: flex; gap: 8px; align-items: center; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid #242b36;
+}
+.admin__row span { min-width: 0; }
+.admin__block .button { background: #222a35; }
+.admin__block .button--danger { background: #3a2224; }

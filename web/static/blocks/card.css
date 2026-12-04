@@ -1,0 +1,8 @@
+.card { background: #171c24; border: 1px solid #242b36; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+.card__image, .card__empty { width: 100%; height: 140px; object-fit: cover; background: #0c0f14; }
+.card__empty { display: flex; align-items: center; justify-content: center; color: #8e9aab; }
+.card__body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.card__title { margin: 0; font-size: 15px; font-weight: 650; }
+.card .row { width: 100%; }
+.card .button { background: #222a35; }
+.card .button--danger { background: #3a2224; }

@@ -1,0 +1,16 @@
+.combo { margin-bottom: 8px; }
+.combo__toggle { width: 100%; justify-content: space-between; background: #0c0f14; border-color: #2e3846; }
+.combo__toggle::after { content: "▾"; margin-left: 8px; color: #8e9aab; }
+.combo__panel {
+  margin-top: 4px; background: #171c24; border: 1px solid #2e3846; border-radius: 8px;
+  padding: 8px; max-height: 240px; overflow: auto;
+  scrollbar-width: thin; scrollbar-color: #2e3846 transparent;
+}
+.combo__panel[hidden] { display: none !important; }
+.combo__panel input { width: 100%; }
+.combo__panel input[type="search"] { margin-bottom: 6px; }
+.combo--admin .combo__panel { max-height: none; overflow: visible; }
+.combo--admin select { width: 100%; margin-bottom: 6px; }
+.combo__list { max-height: 240px; overflow: auto; scrollbar-width: thin; scrollbar-color: #2e3846 transparent; }
+.combo__filter { justify-content: space-between; margin-bottom: 6px; }
+.combo__filter[hidden] { display: none !important; }

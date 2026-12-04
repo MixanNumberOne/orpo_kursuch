@@ -1,0 +1,9 @@
+.library { flex: 1; min-height: 0; display: grid; grid-template-columns: 260px 1fr; }
+.library__aside {
+  overflow: auto; padding: 12px 14px; border-right: 1px solid #242b36; background: #10141b;
+  scrollbar-width: thin; scrollbar-color: #2e3846 transparent;
+}
+
+@media (max-width: 980px) {
+  .library { grid-template-columns: 1fr; }
+}

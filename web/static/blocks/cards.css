@@ -1,0 +1,5 @@
+.cards {
+  overflow: auto; padding: 14px; display: grid; align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;
+  scrollbar-width: thin; scrollbar-color: #2e3846 transparent;
+}

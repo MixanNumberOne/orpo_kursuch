@@ -1,0 +1,11 @@
+.modal {
+  position: fixed; inset: 0; background: rgba(8, 10, 14, .72);
+  display: flex; align-items: center; justify-content: center; z-index: 40; padding: 16px;
+}
+.modal[hidden] { display: none !important; }
+.modal__dialog { width: min(440px, 100%); background: #171c24; border: 1px solid #2e3846; border-radius: 10px; padding: 18px; }
+.modal__dialog--wide { width: min(780px, 100%); }
+.modal__title { margin: 0 0 8px; font-size: 18px; font-weight: 650; }
+.modal__dialog .button { background: #222a35; }
+.modal__dialog .button--primary { background: #2563eb; }
+#share-link { width: 100%; margin-bottom: 8px; }
