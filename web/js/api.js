@@ -39,6 +39,7 @@ const API = (() => {
     changePassword: (currentPassword, password) => request("/api/account/password", { method: "PUT", body: { current_password: currentPassword, password } }),
     adminOverview: () => request("/api/admin"),
     hideMap: (id) => request(`/api/admin/maps/${id}/hide`, { method: "POST", body: {} }),
+    deleteAdminTag: (id) => request(`/api/admin/tags/${id}`, { method: "DELETE" }),
     deleteAdminComment: (id) => request(`/api/admin/comments/${id}`, { method: "DELETE" }),
     deleteUser: (id) => request(`/api/admin/users/${id}`, { method: "DELETE" }),
     folders: () => request("/api/folders"),

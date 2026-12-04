@@ -40,6 +40,12 @@ def hide_map(map_id):
             raise ApiError("Карта не найдена", 404)
 
 
+def delete_tag(tag_id):
+    with db() as conn:
+        if repo.delete_tag(conn, tag_id) == 0:
+            raise ApiError("Тег не найден", 404)
+
+
 def delete_comment(comment_id):
     with db() as conn:
         row = social.comment_author(conn, comment_id)

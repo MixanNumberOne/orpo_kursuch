@@ -615,7 +615,18 @@ const UI = (() => {
       emptyNote(box, query ? "Ничего не найдено" : "Тегов пока нет");
       return;
     }
-    for (const tag of tags) box.append(adminLine(tag.name));
+    for (const tag of tags) {
+      const button = actionButton("Удалить", async () => {
+        if (!confirm(`Удалить тег «${tag.name}»?`)) return;
+        await API.deleteAdminTag(tag.id);
+        if (App.libraryTag === tag.id) App.libraryTag = null;
+        App.tagIds = App.tagIds.filter((id) => id !== tag.id);
+        toast("Тег удалён");
+        await ensureTaxonomy();
+        await loadAdmin();
+      }, true);
+      box.append(adminLine(tag.name, button));
+    }
   }
 
   function renderAdminUsers() {

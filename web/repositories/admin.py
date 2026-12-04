@@ -36,6 +36,11 @@ def hide_map(conn, map_id, stamp):
     return cur.rowcount
 
 
+def delete_tag(conn, tag_id):
+    cur = conn.execute("DELETE FROM tags WHERE id = ?", (tag_id,))
+    return cur.rowcount
+
+
 def delete_user(conn, user_id):
     cur = conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
     return cur.rowcount

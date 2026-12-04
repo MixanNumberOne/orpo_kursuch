@@ -21,6 +21,7 @@ nav, .toolbar, .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: cen
 .toolbar { margin-left: auto; }
 .user-name { font-size: 14px; }
 
+#btn-nav-admin[hidden] { display: none !important; }
 .btn, .tool {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   padding: 6px 12px; border: 1px solid #4a3f2e; border-radius: 6px;

@@ -19,6 +19,13 @@ def hide_map(map_id):
     return jsonify(ok=True)
 
 
+@admin.delete("/api/admin/tags/<int:tag_id>")
+@admin_required
+def delete_tag(tag_id):
+    admin_service.delete_tag(tag_id)
+    return jsonify(ok=True)
+
+
 @admin.delete("/api/admin/comments/<int:comment_id>")
 @admin_required
 def delete_comment(comment_id):
