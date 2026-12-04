@@ -565,6 +565,7 @@ const UI = (() => {
   }
 
   let adminCache = null;
+  let adminCommentMapId = null;
 
   function searchQuery(id) {
     return (document.getElementById(id).value || "").trim().toLowerCase();
@@ -681,31 +682,81 @@ const UI = (() => {
     }
     for (const map of maps) {
       const title = `${map.name} · ${map.owner}${map.is_public ? " · публичная" : " · скрыта"}`;
-      const button = map.is_public
-        ? actionButton("Скрыть", async () => {
+      const row = adminLine(title);
+      const actions = document.createElement("div");
+      actions.className = "row";
+      actions.append(actionButton("Комментарии", () => showMapComments(map)));
+      if (map.is_public) {
+        actions.append(actionButton("Скрыть", async () => {
           await API.hideMap(map.id);
           toast("Карта скрыта");
           await loadAdmin();
-        })
-        : null;
-      box.append(adminLine(title, button));
+        }));
+      }
+      row.append(actions);
+      box.append(row);
     }
   }
 
+  function showMapComments(map) {
+    adminCommentMapId = map.id;
+    document.getElementById("admin-comments-search").value = "";
+    document.querySelectorAll(".combo-panel").forEach((item) => { item.hidden = true; });
+    document.getElementById("admin-comments-panel").hidden = false;
+    renderAdminComments();
+    document.getElementById("admin-comments-search").focus();
+    document.getElementById("admin-comments-toggle").scrollIntoView({ block: "nearest" });
+  }
+
+  function compareComments(a, b, sort) {
+    if (sort === "old") return String(a.created_at).localeCompare(String(b.created_at));
+    if (sort === "map") return a.map_name.localeCompare(b.map_name, "ru") || String(b.created_at).localeCompare(String(a.created_at));
+    if (sort === "author") return a.author.localeCompare(b.author, "ru") || String(b.created_at).localeCompare(String(a.created_at));
+    return String(b.created_at).localeCompare(String(a.created_at));
+  }
+
   function renderAdminComments() {
-    const comments = document.getElementById("admin-comments");
-    comments.innerHTML = "";
-    if (!adminCache.comments.length) {
-      emptyNote(comments, "Комментариев нет");
+    const box = document.getElementById("admin-comments");
+    const filter = document.getElementById("admin-comments-map");
+    if (!box || !filter || !adminCache) return;
+    filter.innerHTML = "";
+    if (adminCommentMapId == null) filter.hidden = true;
+    else {
+      const map = adminCache.maps.find((item) => item.id === adminCommentMapId);
+      const named = adminCache.comments.find((item) => item.map_id === adminCommentMapId);
+      const label = document.createElement("span");
+      label.textContent = `Карта «${map ? map.name : (named ? named.map_name : "без названия")}»`;
+      const clear = document.createElement("button");
+      clear.type = "button";
+      clear.className = "btn tiny";
+      clear.textContent = "Все";
+      clear.addEventListener("click", () => {
+        adminCommentMapId = null;
+        renderAdminComments();
+      });
+      filter.hidden = false;
+      filter.append(label, clear);
+    }
+    const query = searchQuery("admin-comments-search");
+    const sort = document.getElementById("admin-comments-sort").value;
+    const source = adminCommentMapId == null
+      ? adminCache.comments
+      : adminCache.comments.filter((comment) => comment.map_id === adminCommentMapId);
+    const comments = matchedItems(source, query, (comment) => `${comment.author} ${comment.map_name} ${comment.text}`)
+      .sort((a, b) => compareComments(a, b, sort));
+    box.innerHTML = "";
+    menuLabel("admin-comments-toggle", "Комментарии", comments.length, source.length);
+    if (!comments.length) {
+      emptyNote(box, query ? "Ничего не найдено" : (adminCommentMapId == null ? "Комментариев нет" : "У этой карты нет комментариев"));
       return;
     }
-    for (const comment of adminCache.comments) {
+    for (const comment of comments) {
       const button = actionButton("Удалить", async () => {
         await API.deleteAdminComment(comment.id);
         toast("Комментарий удалён");
         await loadAdmin();
       }, true);
-      comments.append(adminLine(`${comment.author} · ${comment.map_name}: ${comment.text}`, button));
+      box.append(adminLine(`${comment.author} · ${comment.map_name}: ${comment.text}`, button));
     }
   }
 
@@ -758,6 +809,7 @@ const UI = (() => {
     bindCombo("admin-tags-toggle", "admin-tags-panel");
     bindCombo("admin-users-toggle", "admin-users-panel");
     bindCombo("admin-maps-toggle", "admin-maps-panel");
+    bindCombo("admin-comments-toggle", "admin-comments-panel");
     document.addEventListener("click", (event) => {
       if (event.target.closest(".combo")) return;
       document.querySelectorAll(".combo-panel").forEach((panel) => { panel.hidden = true; });
@@ -768,6 +820,8 @@ const UI = (() => {
     document.getElementById("admin-users-search").addEventListener("input", renderAdminUsers);
     document.getElementById("admin-maps-search").addEventListener("input", renderAdminMaps);
     document.getElementById("admin-maps-sort").addEventListener("change", renderAdminMaps);
+    document.getElementById("admin-comments-search").addEventListener("input", renderAdminComments);
+    document.getElementById("admin-comments-sort").addEventListener("change", renderAdminComments);
     document.querySelectorAll("[data-tab]").forEach((button) => {
       button.addEventListener("click", () => {
         document.querySelectorAll("[data-tab]").forEach((item) => item.classList.toggle("active", item === button));

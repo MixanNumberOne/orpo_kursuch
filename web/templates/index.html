@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf }}">
 <title>Dungeon Map Builder — карты подземелий</title>
-<link rel="stylesheet" href="/static/app.css?v=ui8">
+<link rel="stylesheet" href="/static/app.css?v=ui9">
 </head>
 <body class="app" data-page="editor">
 <header>
@@ -238,7 +238,20 @@
       </section>
       <section class="admin-block">
         <h3>Комментарии</h3>
-        <div id="admin-comments"></div>
+        <div class="combo admin-menu">
+          <button id="admin-comments-toggle" class="btn combo-toggle" type="button">Комментарии</button>
+          <div id="admin-comments-panel" class="combo-panel" hidden>
+            <input id="admin-comments-search" type="search" placeholder="Поиск комментария, автора или карты" autocomplete="off">
+            <select id="admin-comments-sort">
+              <option value="new">Сначала новые</option>
+              <option value="old">Сначала старые</option>
+              <option value="map">По карте</option>
+              <option value="author">По автору</option>
+            </select>
+            <div id="admin-comments-map" class="row admin-comment-filter" hidden></div>
+            <div id="admin-comments" class="admin-menu-list"></div>
+          </div>
+        </div>
       </section>
     </div>
   </section>

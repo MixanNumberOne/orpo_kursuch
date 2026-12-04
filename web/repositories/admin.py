@@ -18,7 +18,7 @@ def list_maps(conn):
 def list_comments(conn):
     return conn.execute(
         """
-        SELECT c.id, c.text, c.created_at, m.name AS map_name, u.username AS author
+        SELECT c.id, c.map_id, c.text, c.created_at, m.name AS map_name, u.username AS author
         FROM comments c
         JOIN maps m ON m.id = c.map_id
         JOIN users u ON u.id = c.author_id
