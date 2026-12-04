@@ -74,6 +74,7 @@ const API = (() => {
     addComment: (id, text) => request(`/api/gallery/${id}/comments`, { method: "POST", body: { text } }),
     deleteComment: (id) => request(`/api/comments/${id}`, { method: "DELETE" }),
     notifications: () => request("/api/notifications"),
+    textures: () => request("/api/textures"),
     shared: (token) => request(`/api/share/${encodeURIComponent(token)}`),
   };
 })();

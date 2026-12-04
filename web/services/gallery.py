@@ -58,14 +58,17 @@ def delete_comment(comment_id, uid):
 
 
 def set_vote(map_id, uid, value):
-    if value is True or value is False or value not in (1, -1):
+    if value is True or value is False or value not in (1, -1, 0):
         raise ApiError("Оценка должна быть лайком или дизлайком")
     with db() as conn:
         row = social.map_visibility(conn, map_id)
         if row is None or not row["is_public"]:
             raise ApiError("Оценивать можно только публичные карты", 404)
-        social.set_vote(conn, map_id, uid, value)
-        return {"score": social.vote_score(conn, map_id), "my_vote": value}
+        if value == 0:
+            social.clear_vote(conn, map_id, uid)
+        else:
+            social.set_vote(conn, map_id, uid, value)
+        return {"score": social.vote_score(conn, map_id), "my_vote": social.user_vote(conn, map_id, uid)}
 
 
 def shared_map(token):

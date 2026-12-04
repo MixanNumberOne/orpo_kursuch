@@ -40,9 +40,25 @@ function tileForTool(tool) {
   return 0;
 }
 
+function nextFilled(list, index) {
+  const count = list.length;
+  if (!count) return 0;
+  for (let step = 1; step <= count; step += 1) {
+    const next = (index + step) % count;
+    if (list[next]) return next;
+  }
+  return index;
+}
+
 function toolCaption(tool) {
-  if (tool === "wall") return `стена · ${IO.MATERIALS.walls[App.wallVariant || 0].name}`;
-  if (tool === "floor") return `пол · ${IO.MATERIALS.floors[App.floorVariant || 0].name}`;
+  if (tool === "wall") {
+    const mat = IO.MATERIALS.walls[App.wallVariant || 0];
+    return mat ? `стена · ${mat.name}` : "стена";
+  }
+  if (tool === "floor") {
+    const mat = IO.MATERIALS.floors[App.floorVariant || 0];
+    return mat ? `пол · ${mat.name}` : "пол";
+  }
   if (IO.OBJECTS[tool]) {
     const spec = IO.OBJECTS[tool];
     const index = App.objectVariant[tool] || 0;
@@ -143,8 +159,8 @@ const Editor = {
       return;
     }
     if (!keepVariant && tool === App.tool) {
-      if (tool === "wall") App.wallVariant = (App.wallVariant + 1) % IO.MATERIALS.walls.length;
-      else if (tool === "floor") App.floorVariant = (App.floorVariant + 1) % IO.MATERIALS.floors.length;
+      if (tool === "wall") App.wallVariant = nextFilled(IO.MATERIALS.walls, App.wallVariant || 0);
+      else if (tool === "floor") App.floorVariant = nextFilled(IO.MATERIALS.floors, App.floorVariant || 0);
       else if (IO.OBJECTS[tool]) {
         App.objectVariant[tool] = ((App.objectVariant[tool] || 0) + 1) % IO.OBJECTS[tool].variants.length;
       }
@@ -703,6 +719,7 @@ async function bootView() {
   const canvas = document.getElementById("map");
   const message = document.getElementById("view-message");
   try {
+    await installTextureFolders();
     const data = await API.shared(document.body.dataset.token);
     document.getElementById("view-title").textContent = data.name;
     document.getElementById("view-author").textContent = `${data.author} · ${new Date(data.updated_at).toLocaleString("ru-RU")}`;
@@ -738,15 +755,21 @@ function renderPalette() {
   root.replaceChildren();
   let buttons = [];
   if (App.tool === "wall") {
-    buttons = IO.MATERIALS.walls.map((mat, index) => swatch(mat.src, mat.name, App.wallVariant === index, () => {
-      App.wallVariant = index;
-      Editor.setTool("wall", true);
-    }));
+    IO.MATERIALS.walls.forEach((mat, index) => {
+      if (!mat) return;
+      buttons.push(swatch(mat.src, mat.name, App.wallVariant === index, () => {
+        App.wallVariant = index;
+        Editor.setTool("wall", true);
+      }));
+    });
   } else if (App.tool === "floor") {
-    buttons = IO.MATERIALS.floors.map((mat, index) => swatch(mat.src, mat.name, App.floorVariant === index, () => {
-      App.floorVariant = index;
-      Editor.setTool("floor", true);
-    }));
+    IO.MATERIALS.floors.forEach((mat, index) => {
+      if (!mat) return;
+      buttons.push(swatch(mat.src, mat.name, App.floorVariant === index, () => {
+        App.floorVariant = index;
+        Editor.setTool("floor", true);
+      }));
+    });
   } else if (IO.OBJECTS[App.tool]) {
     const type = App.tool;
     buttons = IO.OBJECTS[type].variants.map((src, index) => swatch(src, (IO.OBJECTS[type].labels || [])[index] || `${IO.OBJECTS[type].name} ${index + 1}`, (App.objectVariant[type] || 0) === index, () => {
@@ -787,7 +810,35 @@ function watchEditorSize() {
   observer.observe(wrap);
 }
 
+async function installTextureFolders() {
+  let data;
+  try {
+    data = await API.textures();
+  } catch (_err) {
+    return;
+  }
+  IO.applyCatalog(data);
+  const tools = document.querySelector(".editor__tools");
+  const palette = document.getElementById("palette");
+  for (const folder of data.folders || []) {
+    if (folder.builtin) continue;
+    const id = folder.id;
+    const files = folder.files || [];
+    if (!id || !files.length || !IO.OBJECTS[id]) continue;
+    PREMIUM.add(id);
+    if (!tools || !palette || tools.querySelector(`[data-tool="${id}"]`)) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button button--tool";
+    button.dataset.tool = id;
+    button.dataset.auth = `${folder.title || id} доступны после входа`;
+    button.textContent = folder.title || id;
+    tools.insertBefore(button, palette);
+  }
+}
+
 async function bootApp() {
+  await installTextureFolders();
   UI.bind();
   bindEditor();
   watchEditorSize();

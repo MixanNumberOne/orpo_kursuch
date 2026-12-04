@@ -1,4 +1,67 @@
-.vote { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; }
-.vote__value { font-weight: 700; min-width: 2ch; text-align: center; font-size: 18px; }
+.vote {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 12px 0 16px;
+  padding: 4px;
+  border: 1px solid #2e3846;
+  border-radius: 999px;
+  background: #10141b;
+}
+.vote__button {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  color: #8e9aab;
+}
+.vote__button:hover { color: #e8eef6; background: #222a35; }
+.vote__button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+.vote__icon { width: 22px; height: 22px; display: block; }
+.vote__icon--down { transform: scaleY(-1); }
+.vote__button:active .vote__icon { transform: scale(.92); }
+.vote__button:active .vote__icon--down { transform: scaleY(-1) scale(.92); }
+.vote__value {
+  font-weight: 700;
+  min-width: 3ch;
+  padding: 0 8px;
+  text-align: center;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
 .vote__value--pos { color: #3dbe7a; }
 .vote__value--neg { color: #e06c6c; }
+#vote-up.button--active {
+  background: #143526;
+  border-color: #1f6b45;
+  color: #3dbe7a;
+  box-shadow: inset 0 0 0 1px #1f6b45;
+}
+#vote-down.button--active {
+  background: #3a2224;
+  border-color: #7a3a3a;
+  color: #e06c6c;
+  box-shadow: inset 0 0 0 1px #7a3a3a;
+}
+.card .vote__value {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  border: 1px solid #2e3846;
+  background: #10141b;
+  font-size: 13px;
+}
+.card .vote__value::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M7.15 10.35h-2.3A1.45 1.45 0 0 0 3.4 11.8v6.55c0 .8.65 1.45 1.45 1.45h2.3V10.35zM8.55 19.8h7.55c.82 0 1.53-.57 1.7-1.37l1.22-5.15c.24-1-.52-1.96-1.55-1.96h-3.95l.58-2.62c.28-1.28-.7-2.48-2.02-2.48-.48 0-.93.25-1.18.66L8.55 10.15V19.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M7.15 10.35h-2.3A1.45 1.45 0 0 0 3.4 11.8v6.55c0 .8.65 1.45 1.45 1.45h2.3V10.35zM8.55 19.8h7.55c.82 0 1.53-.57 1.7-1.37l1.22-5.15c.24-1-.52-1.96-1.55-1.96h-3.95l.58-2.62c.28-1.28-.7-2.48-2.02-2.48-.48 0-.93.25-1.18.66L8.55 10.15V19.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.card .vote__value--neg::before { transform: scaleY(-1); }

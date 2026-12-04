@@ -105,6 +105,10 @@ def set_vote(conn, map_id, uid, value):
     )
 
 
+def clear_vote(conn, map_id, uid):
+    conn.execute("DELETE FROM map_votes WHERE map_id = ? AND user_id = ?", (map_id, uid))
+
+
 def shared_map(conn, token):
     return conn.execute(
         """

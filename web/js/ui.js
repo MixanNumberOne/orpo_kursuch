@@ -475,8 +475,7 @@ const UI = (() => {
     document.getElementById("gallery-title").textContent = data.name;
     document.getElementById("gallery-author").textContent = `${data.author} · ${fmt(data.updated_at)}`;
     showScore(document.getElementById("gallery-score"), data.score);
-    document.getElementById("vote-up").classList.toggle("button--active", data.my_vote === 1);
-    document.getElementById("vote-down").classList.toggle("button--active", data.my_vote === -1);
+    markVote(data.my_vote);
     const doc = IO.normalize(data.data);
     const canvas = document.getElementById("gallery-canvas");
     const scale = Math.min(1, 860 / (doc.cols * 16));
@@ -542,12 +541,38 @@ const UI = (() => {
     el.classList.toggle("vote__value--neg", value < 0);
   }
 
+  function markVote(value) {
+    const up = document.getElementById("vote-up");
+    const down = document.getElementById("vote-down");
+    up.classList.toggle("button--active", value === 1);
+    down.classList.toggle("button--active", value === -1);
+    up.setAttribute("aria-pressed", value === 1 ? "true" : "false");
+    down.setAttribute("aria-pressed", value === -1 ? "true" : "false");
+    up.title = value === 1 ? "Убрать лайк" : "Лайк";
+    down.title = value === -1 ? "Убрать дизлайк" : "Дизлайк";
+    up.setAttribute("aria-label", up.title);
+    down.setAttribute("aria-label", down.title);
+  }
+
   async function castVote(value) {
     if (!App.user) { openAuth("Оценки доступны после входа"); return; }
-    const data = await API.vote(App.galleryMapId, value);
+    const button = document.getElementById(value === 1 ? "vote-up" : "vote-down");
+    const next = button.getAttribute("aria-pressed") === "true" ? 0 : value;
+    const data = await API.vote(App.galleryMapId, next);
     showScore(document.getElementById("gallery-score"), data.score);
-    document.getElementById("vote-up").classList.toggle("button--active", data.my_vote === 1);
-    document.getElementById("vote-down").classList.toggle("button--active", data.my_vote === -1);
+    markVote(data.my_vote);
+  }
+
+  function paintAccount(user) {
+    const name = document.getElementById("account-name");
+    const role = document.getElementById("account-role");
+    const since = document.getElementById("account-since");
+    if (name) name.textContent = user.username || "Профиль";
+    if (role) {
+      role.textContent = user.is_admin ? "Администратор" : "Пользователь";
+      role.classList.toggle("account__role--admin", !!user.is_admin);
+    }
+    if (since) since.textContent = user.created_at ? `С ${fmt(user.created_at)}` : "";
   }
 
   async function loadAccount() {
@@ -556,9 +581,10 @@ const UI = (() => {
     renderAuth();
     document.getElementById("account-login").value = data.user.username;
     document.getElementById("account-email").value = data.user.email || "";
-    document.getElementById("account-role").textContent = data.user.is_admin ? "Администратор" : "Пользователь";
-    document.getElementById("account-since").textContent = data.user.created_at ? `С ${fmt(data.user.created_at)}` : "";
+    paintAccount(data.user);
     const maps = await API.maps("all");
+    const count = document.getElementById("account-count");
+    if (count) count.textContent = String(maps.items.length);
     const box = document.getElementById("account-maps");
     box.innerHTML = "";
     if (!maps.items.length) {
@@ -912,6 +938,7 @@ const UI = (() => {
         const data = await API.changeUsername(document.getElementById("account-login").value.trim());
         App.user = data.user;
         renderAuth();
+        paintAccount(data.user);
         toast("Логин изменён");
       });
     });

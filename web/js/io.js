@@ -1,48 +1,9 @@
 const IO = (() => {
   const COLORS = { 0: "#26221b" };
-  const MATERIALS = {
-    walls: [
-      { name: "Кирпич", src: "/static/textures/wall-0.png", color: "#8b93a6" },
-      { name: "Камень", src: "/static/textures/wall-1.png", color: "#7a8496" },
-      { name: "Кладка", src: "/static/textures/wall-2.png", color: "#6a7484" },
-    ],
-    floors: [
-      { name: "Земля", src: "/static/textures/floor-0.png", color: "#6b4034" },
-      { name: "Плитка", src: "/static/textures/floor-1.png", color: "#9aa0aa" },
-      { name: "Дерево", src: "/static/textures/floor-2.png", color: "#8d7a62" },
-      { name: "Брусчатка", src: "/static/textures/floor-3.png", color: "#8e929a" },
-    ],
-  };
-  const DOOR = { src: "/static/textures/door.png", color: "#8a5426" };
-  const OBJECTS = {
-    chest: { name: "Сундук", variants: ["/static/textures/chest-0.png", "/static/textures/chest-1.png", "/static/textures/chest-2.png"] },
-    enemy: {
-      name: "Противник",
-      labels: ["Рыцарь", "Гоблин", "Разбойник", "Слизень", "Паук"],
-      variants: [
-        "/static/textures/enemy-0.png",
-        "/static/textures/enemy-3.png",
-        "/static/textures/enemy-4.png",
-        "/static/textures/enemy-1.png",
-        "/static/textures/enemy-2.png",
-      ],
-    },
-    trap: { name: "Ловушка", variants: ["/static/textures/trap-0.png", "/static/textures/trap-1.png", "/static/textures/trap-2.png"] },
-    water: { name: "Вода", variants: ["/static/textures/water-0.png", "/static/textures/water-1.png", "/static/textures/water-2.png"] },
-    lava: { name: "Лава", variants: ["/static/textures/lava-0.png", "/static/textures/lava-1.png", "/static/textures/lava-2.png"] },
-    decor: {
-      name: "Декор",
-      labels: ["Ящик", "Бочка", "Зелье", "Щит", "Наковальня", "Молот"],
-      variants: [
-        "/static/textures/decor-0.png",
-        "/static/textures/decor-1.png",
-        "/static/textures/decor-2.png",
-        "/static/textures/decor-3.png",
-        "/static/textures/decor-4.png",
-        "/static/textures/decor-5.png",
-      ],
-    },
-  };
+  const FALLBACK = { wall: "#8b93a6", floor: "#6b4034", door: "#8a5426" };
+  const MATERIALS = { walls: [], floors: [] };
+  const DOOR = { src: "", name: "Дверь", color: FALLBACK.door };
+  const OBJECTS = {};
   const SPECIALS = [
     { id: "treasury", label: "Сокровищница", object: "chest", wall: 0, floor: 1 },
     { id: "lair", label: "Логово", object: "enemy", wall: 1, floor: 0 },
@@ -92,13 +53,15 @@ const IO = (() => {
     if (tile === 2 || (tile >= 4 && tile <= 9)) return 200;
     if (tile >= 100 && tile < 200) {
       const index = tile - 100;
-      if (index < MATERIALS.walls.length) return tile;
+      if (index === 3 || index === 4) return 100 + WALL_MAP[index];
+      if (MATERIALS.walls[index]) return tile;
       const mapped = WALL_MAP[index];
       return mapped === undefined ? 100 : 100 + mapped;
     }
     if (tile >= 200 && tile < 300) {
       const index = tile - 200;
-      if (index < MATERIALS.floors.length) return tile;
+      if (index === 4) return 200 + FLOOR_MAP[index];
+      if (MATERIALS.floors[index]) return tile;
       const mapped = FLOOR_MAP[index];
       return mapped === undefined ? 200 : 200 + mapped;
     }
@@ -274,7 +237,7 @@ const IO = (() => {
           w: Number(item.w) || (item.kind === "label" ? 8 : 3),
           h: Number(item.h) || (item.kind === "label" ? 2 : 3),
           assetId: item.assetId || null,
-          src: item.src || "",
+          src: textureSrc(item.src || ""),
           name: item.name || "",
           text: item.text || "",
           description: item.description || "",
@@ -299,7 +262,7 @@ const IO = (() => {
         w: Number(item.w) || (item.kind === "label" ? 8 : 3),
         h: Number(item.h) || (item.kind === "label" ? 2 : 3),
         assetId: item.assetId || null,
-        src: item.src || "",
+        src: textureSrc(item.src || ""),
         name: item.name || "",
         text: item.text || "",
         description: item.description || "",
@@ -443,6 +406,16 @@ const IO = (() => {
     return null;
   }
 
+  function textureSrc(src) {
+    const prefix = "/static/textures/";
+    if (!src || src.indexOf(prefix) !== 0) return src;
+    const rest = src.slice(prefix.length);
+    if (rest.includes("/")) return src;
+    const folder = rest === "door.png" ? "door" : rest.startsWith("anvil-") ? "decor" : rest.split("-")[0];
+    if (!folder || folder === rest) return src;
+    return `${prefix}${folder}/${rest}`;
+  }
+
   function freshImage(src, redraw) {
     const image = new Image();
     images.set(src, image);
@@ -452,6 +425,7 @@ const IO = (() => {
   }
 
   function readyImage(src, redraw) {
+    src = textureSrc(src);
     if (!src) return null;
     let image = images.get(src);
     if (!image || !image.src || (image.complete && !image.naturalWidth)) image = freshImage(src, redraw);
@@ -459,6 +433,7 @@ const IO = (() => {
   }
 
   function loadImage(src) {
+    src = textureSrc(src);
     return new Promise((resolve) => {
       if (!src) { resolve(null); return; }
       let image = images.get(src);
@@ -472,10 +447,52 @@ const IO = (() => {
     });
   }
 
+  function placeMaterials(list, files, color) {
+    list.length = 0;
+    for (const file of files || []) {
+      const index = Number.isInteger(file.index) ? file.index : list.length;
+      list[index] = { name: file.name || "", src: file.src, color };
+    }
+  }
+
+  function applyCatalog(data) {
+    if (!data) return;
+    placeMaterials(MATERIALS.walls, data.walls, FALLBACK.wall);
+    placeMaterials(MATERIALS.floors, data.floors, FALLBACK.floor);
+    if (data.door && data.door.src) {
+      DOOR.src = data.door.src;
+      DOOR.name = data.door.name || DOOR.name;
+    }
+    for (const key of Object.getOwnPropertyNames(OBJECTS)) delete OBJECTS[key];
+    const types = data.types || {};
+    for (const folder of data.folders || []) {
+      const id = folder.id;
+      const files = folder.files || [];
+      if (!id || !files.length) continue;
+      const spec = {
+        name: types[id] || folder.title || id,
+        labels: files.map((file) => file.name || ""),
+        variants: files.map((file) => file.src),
+      };
+      if (folder.builtin) {
+        OBJECTS[id] = spec;
+      } else {
+        spec.discovered = true;
+        Object.defineProperty(OBJECTS, id, {
+          value: spec,
+          enumerable: false,
+          writable: true,
+          configurable: true,
+        });
+      }
+    }
+  }
+
   function textureUrls() {
-    const urls = [DOOR.src];
-    for (const mat of MATERIALS.walls) urls.push(mat.src);
-    for (const mat of MATERIALS.floors) urls.push(mat.src);
+    const urls = [];
+    if (DOOR.src) urls.push(DOOR.src);
+    for (const mat of MATERIALS.walls) if (mat && mat.src) urls.push(mat.src);
+    for (const mat of MATERIALS.floors) if (mat && mat.src) urls.push(mat.src);
     for (const spec of Object.values(OBJECTS)) urls.push(...spec.variants);
     return urls;
   }
@@ -492,9 +509,9 @@ const IO = (() => {
 
   function tileVisual(tile) {
     const code = migrateTile(tile);
-    if (code === 3) return DOOR;
-    if (code >= 100 && code < 200) return MATERIALS.walls[code - 100] || MATERIALS.walls[0];
-    if (code >= 200) return MATERIALS.floors[code - 200] || MATERIALS.floors[0];
+    if (code === 3) return DOOR.src ? DOOR : { color: DOOR.color || COLORS[0] };
+    if (code >= 100 && code < 200) return MATERIALS.walls[code - 100] || MATERIALS.walls[0] || { color: COLORS[0] };
+    if (code >= 200) return MATERIALS.floors[code - 200] || MATERIALS.floors[0] || { color: COLORS[0] };
     return { color: COLORS[0] };
   }
 
@@ -614,7 +631,7 @@ const IO = (() => {
   }
 
   return {
-    MATERIALS, OBJECTS, SPECIALS, uid, newDocument, normalize, remember, arm, commit, undo, redo,
+    MATERIALS, OBJECTS, SPECIALS, applyCatalog, uid, newDocument, normalize, remember, arm, commit, undo, redo,
     findItem, hitTest, preload, drawMap, makePreview, disarm, furnishDungeon,
   };
 })();

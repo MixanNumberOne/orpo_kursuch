@@ -13,6 +13,7 @@ from routes.auth import auth
 from routes.gallery import gallery
 from routes.library import library_routes
 from routes.pages import pages
+from routes.textures import textures
 from security import register_security
 
 app = Flask(
@@ -38,6 +39,7 @@ app.register_blueprint(library_routes)
 app.register_blueprint(assets)
 app.register_blueprint(gallery)
 app.register_blueprint(admin)
+app.register_blueprint(textures)
 
 init_db()
 
