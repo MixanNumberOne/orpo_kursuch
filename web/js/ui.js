@@ -4,7 +4,7 @@ const UI = (() => {
 
   function toast(message, kind) {
     const el = document.createElement("div");
-    el.className = `toast${kind ? ` ${kind}` : ""}`;
+    el.className = `toast${kind ? ` toast--${kind}` : ""}`;
     el.textContent = message;
     document.getElementById("toasts").append(el);
     setTimeout(() => el.remove(), 3600);
@@ -69,21 +69,21 @@ const UI = (() => {
     const box = document.getElementById("auth-box");
     box.innerHTML = "";
     if (!App.user) {
-      document.body.classList.remove("is-auth");
+      document.body.classList.remove("page--auth");
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "btn";
+      button.className = "button";
       button.textContent = "Войти";
       button.addEventListener("click", () => openAuth());
       box.append(button);
     } else {
-      document.body.classList.add("is-auth");
+      document.body.classList.add("page--auth");
       const name = document.createElement("span");
-      name.className = "user-name";
+      name.className = "header__user";
       name.textContent = App.user.username;
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "btn";
+      button.className = "button";
       button.textContent = "Выйти";
       button.addEventListener("click", () => run(() => Editor.logout()));
       box.append(name, button);
@@ -100,7 +100,7 @@ const UI = (() => {
     const ordered = App.doc.layers.map((layer, index) => ({ layer, index })).reverse();
     ordered.forEach(({ layer, index }) => {
       const row = document.createElement("div");
-      row.className = `layer${layer.id === App.doc.activeLayerId ? " active" : ""}`;
+      row.className = `layer${layer.id === App.doc.activeLayerId ? " layer--active" : ""}`;
       row.addEventListener("click", () => {
         if (!App.user) { openAuth("Это доступно после входа"); return; }
         App.doc.activeLayerId = layer.id;
@@ -112,6 +112,7 @@ const UI = (() => {
       const lock = iconButton(layer.locked ? "Разблокировать" : "Заблокировать", () => Editor.toggleLayer(layer.id, "locked"));
       lock.textContent = layer.locked ? "🔒" : "🔓";
       const name = document.createElement("input");
+      name.className = "layer__name";
       name.value = layer.name;
       name.maxLength = 40;
       name.addEventListener("click", (event) => event.stopPropagation());
@@ -123,7 +124,7 @@ const UI = (() => {
       });
       name.addEventListener("blur", () => { if (IO.commit(App.doc)) Editor.syncHistory(); });
       const kind = document.createElement("span");
-      kind.className = "kind";
+      kind.className = "layer__kind";
       kind.textContent = layer.kind === "tiles" ? "тайлы" : "объекты";
       row.append(
         eye, lock, name, kind,
@@ -138,7 +139,7 @@ const UI = (() => {
   function iconButton(title, onClick, text) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "btn tiny";
+    button.className = "button button--tiny";
     button.title = title;
     button.textContent = text || title;
     button.addEventListener("click", (event) => {
@@ -180,7 +181,7 @@ const UI = (() => {
     list.innerHTML = "";
     if (!App.tags.length) {
       const note = document.createElement("p");
-      note.className = "muted";
+      note.className = "text text--muted";
       note.textContent = App.user ? "Тегов пока нет. Их создаёт администратор." : "Теги появятся после входа.";
       list.append(note);
       return;
@@ -200,7 +201,7 @@ const UI = (() => {
     for (const tag of ordered) {
       const label = document.createElement("label");
       const match = !query || tag.name.toLowerCase().includes(query);
-      label.className = match ? "check" : "check tag-miss";
+      label.className = match ? "field field--check" : "field field--check field--miss";
       label.dataset.auth = "Теги доступны после входа";
       if (match) shown += 1;
       const input = document.createElement("input");
@@ -212,7 +213,7 @@ const UI = (() => {
     }
     if (!shown) {
       const note = document.createElement("p");
-      note.className = "muted";
+      note.className = "text text--muted";
       note.textContent = "Ничего не найдено";
       list.prepend(note);
     }
@@ -263,7 +264,7 @@ const UI = (() => {
     box.innerHTML = "";
     if (!data.items.length) {
       const note = document.createElement("p");
-      note.className = "muted";
+      note.className = "text text--muted";
       note.textContent = "Карт пока нет. Сохраните карту из редактора.";
       box.append(note);
       return;
@@ -272,8 +273,8 @@ const UI = (() => {
   }
 
   function renderLibraryFilters() {
-    document.getElementById("folder-all").classList.toggle("active", App.libraryFolder === "all");
-    document.getElementById("folder-root").classList.toggle("active", App.libraryFolder === "root");
+    document.getElementById("folder-all").classList.toggle("button--active", App.libraryFolder === "all");
+    document.getElementById("folder-root").classList.toggle("button--active", App.libraryFolder === "root");
     const currentTag = App.tags.find((tag) => tag.id === App.libraryTag);
     document.getElementById("library-tag-toggle").textContent = currentTag ? currentTag.name : "Все теги";
     const folders = document.getElementById("library-folders");
@@ -283,12 +284,12 @@ const UI = (() => {
       row.className = "row";
       const open = document.createElement("button");
       open.type = "button";
-      open.className = `btn side-nav${String(App.libraryFolder) === String(folder.id) ? " active" : ""}`;
+      open.className = `button button--nav${String(App.libraryFolder) === String(folder.id) ? " button--active" : ""}`;
       open.textContent = folder.name;
       open.addEventListener("click", () => { App.libraryFolder = String(folder.id); run(loadLibrary); });
       const rename = document.createElement("button");
       rename.type = "button";
-      rename.className = "btn tiny";
+      rename.className = "button button--tiny";
       rename.textContent = "Имя";
       rename.addEventListener("click", () => run(async () => {
         const name = prompt("Новое название папки", folder.name);
@@ -299,7 +300,7 @@ const UI = (() => {
       }));
       const del = document.createElement("button");
       del.type = "button";
-      del.className = "btn tiny danger";
+      del.className = "button button--tiny button--danger";
       del.textContent = "✕";
       del.addEventListener("click", () => run(async () => {
         if (!confirm(`Удалить папку «${folder.name}»? Карты останутся в библиотеке.`)) return;
@@ -317,7 +318,7 @@ const UI = (() => {
     tags.innerHTML = "";
     const all = document.createElement("button");
     all.type = "button";
-    all.className = `btn side-nav${!App.libraryTag ? " active" : ""}`;
+    all.className = `button button--nav${!App.libraryTag ? " button--active" : ""}`;
     all.textContent = "Все теги";
     all.hidden = !!query && !"все теги".includes(query);
     all.addEventListener("click", () => {
@@ -329,7 +330,7 @@ const UI = (() => {
     const visibleTags = App.tags.filter((tag) => !query || tag.name.toLowerCase().includes(query));
     if (!visibleTags.length && query) {
       const note = document.createElement("p");
-      note.className = "muted";
+      note.className = "text text--muted";
       note.textContent = "Ничего не найдено";
       tags.append(note);
     }
@@ -338,7 +339,7 @@ const UI = (() => {
       row.className = "row";
       const filter = document.createElement("button");
       filter.type = "button";
-      filter.className = `btn side-nav${App.libraryTag === tag.id ? " active" : ""}`;
+      filter.className = `button button--nav${App.libraryTag === tag.id ? " button--active" : ""}`;
       filter.textContent = tag.name;
       filter.addEventListener("click", () => {
         App.libraryTag = tag.id;
@@ -348,7 +349,7 @@ const UI = (() => {
       if (App.user && App.user.is_admin) {
         const del = document.createElement("button");
         del.type = "button";
-        del.className = "btn tiny danger";
+        del.className = "button button--tiny button--danger";
         del.textContent = "✕";
         del.addEventListener("click", () => run(async () => {
           if (!confirm(`Удалить тег «${tag.name}»?`)) return;
@@ -370,21 +371,23 @@ const UI = (() => {
     card.className = "card";
     if (item.preview) {
       const img = document.createElement("img");
+      img.className = "card__image";
       img.alt = item.name;
       img.src = item.preview;
       card.append(img);
     } else {
       const empty = document.createElement("div");
-      empty.className = "placeholder";
+      empty.className = "card__empty";
       empty.textContent = "Без превью";
       card.append(empty);
     }
     const pad = document.createElement("div");
-    pad.className = "pad";
+    pad.className = "card__body";
     const title = document.createElement("h3");
+    title.className = "card__title";
     title.textContent = item.name;
     const meta = document.createElement("p");
-    meta.className = "muted";
+    meta.className = "text text--muted";
     const tagNames = (item.tags || []).map((tag) => tag.name).join(", ");
     meta.textContent = `${fmt(item.updated_at)}${item.is_public ? " · публичная" : ""}${tagNames ? ` · ${tagNames}` : ""}`;
     const actions = document.createElement("div");
@@ -412,7 +415,7 @@ const UI = (() => {
   function actionButton(text, fn, danger) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `btn tiny${danger ? " danger" : ""}`;
+    button.className = `button button--tiny${danger ? " button--danger" : ""}`;
     button.textContent = text;
     button.addEventListener("click", () => run(fn));
     return button;
@@ -426,7 +429,7 @@ const UI = (() => {
     box.innerHTML = "";
     if (!data.items.length) {
       const note = document.createElement("p");
-      note.className = "muted";
+      note.className = "text text--muted";
       note.textContent = "Публичных карт пока нет.";
       box.append(note);
       return;
@@ -436,24 +439,26 @@ const UI = (() => {
       card.className = "card";
       if (item.preview) {
         const img = document.createElement("img");
+      img.className = "card__image";
         img.alt = item.name;
         img.src = item.preview;
         card.append(img);
       } else {
         const empty = document.createElement("div");
-        empty.className = "placeholder";
+        empty.className = "card__empty";
         empty.textContent = "Без превью";
         card.append(empty);
       }
       const pad = document.createElement("div");
-      pad.className = "pad";
+      pad.className = "card__body";
       const title = document.createElement("h3");
+    title.className = "card__title";
       title.textContent = item.name;
       const meta = document.createElement("p");
-      meta.className = "muted";
+      meta.className = "text text--muted";
       meta.textContent = `${item.author} · ${fmt(item.updated_at)} · комментариев: ${item.comment_count}`;
       const score = document.createElement("span");
-      score.className = "score";
+      score.className = "vote__value";
       showScore(score, item.score);
       const open = actionButton("Открыть", () => window.go(`gallery/${item.id}`));
       pad.append(title, meta, score, open);
@@ -470,8 +475,8 @@ const UI = (() => {
     document.getElementById("gallery-title").textContent = data.name;
     document.getElementById("gallery-author").textContent = `${data.author} · ${fmt(data.updated_at)}`;
     showScore(document.getElementById("gallery-score"), data.score);
-    document.getElementById("vote-up").classList.toggle("active", data.my_vote === 1);
-    document.getElementById("vote-down").classList.toggle("active", data.my_vote === -1);
+    document.getElementById("vote-up").classList.toggle("button--active", data.my_vote === 1);
+    document.getElementById("vote-down").classList.toggle("button--active", data.my_vote === -1);
     const doc = IO.normalize(data.data);
     const canvas = document.getElementById("gallery-canvas");
     const scale = Math.min(1, 860 / (doc.cols * 16));
@@ -481,7 +486,7 @@ const UI = (() => {
     box.innerHTML = "";
     if (!data.comments.length) {
       const note = document.createElement("p");
-      note.className = "muted";
+      note.className = "text text--muted";
       note.textContent = "Комментариев пока нет";
       box.append(note);
     }
@@ -489,8 +494,10 @@ const UI = (() => {
       const article = document.createElement("article");
       article.className = "comment";
       const head = document.createElement("strong");
+      head.className = "comment__author";
       head.textContent = `${comment.author} · ${fmt(comment.created_at)}`;
       const text = document.createElement("p");
+      text.className = "comment__text";
       text.textContent = comment.text;
       article.append(head, text);
       if (comment.mine) article.append(actionButton("Удалить", async () => {
@@ -531,16 +538,16 @@ const UI = (() => {
   function showScore(el, score) {
     const value = Number(score) || 0;
     el.textContent = String(value);
-    el.classList.toggle("pos", value >= 0);
-    el.classList.toggle("neg", value < 0);
+    el.classList.toggle("vote__value--pos", value >= 0);
+    el.classList.toggle("vote__value--neg", value < 0);
   }
 
   async function castVote(value) {
     if (!App.user) { openAuth("Оценки доступны после входа"); return; }
     const data = await API.vote(App.galleryMapId, value);
     showScore(document.getElementById("gallery-score"), data.score);
-    document.getElementById("vote-up").classList.toggle("active", data.my_vote === 1);
-    document.getElementById("vote-down").classList.toggle("active", data.my_vote === -1);
+    document.getElementById("vote-up").classList.toggle("button--active", data.my_vote === 1);
+    document.getElementById("vote-down").classList.toggle("button--active", data.my_vote === -1);
   }
 
   async function loadAccount() {
@@ -556,7 +563,7 @@ const UI = (() => {
     box.innerHTML = "";
     if (!maps.items.length) {
       const note = document.createElement("p");
-      note.className = "muted";
+      note.className = "text text--muted";
       note.textContent = "Карт пока нет. Сохраните карту из редактора.";
       box.append(note);
       return;
@@ -578,14 +585,14 @@ const UI = (() => {
 
   function emptyNote(box, text) {
     const note = document.createElement("p");
-    note.className = "muted";
+    note.className = "text text--muted";
     note.textContent = text;
     box.append(note);
   }
 
   function adminLine(text, button) {
     const row = document.createElement("div");
-    row.className = "admin-row";
+    row.className = "admin__row";
     const label = document.createElement("span");
     label.textContent = text;
     row.append(label);
@@ -701,7 +708,7 @@ const UI = (() => {
   function showMapComments(map) {
     adminCommentMapId = map.id;
     document.getElementById("admin-comments-search").value = "";
-    document.querySelectorAll(".combo-panel").forEach((item) => { item.hidden = true; });
+    document.querySelectorAll(".combo__panel").forEach((item) => { item.hidden = true; });
     document.getElementById("admin-comments-panel").hidden = false;
     renderAdminComments();
     document.getElementById("admin-comments-search").focus();
@@ -728,7 +735,7 @@ const UI = (() => {
       label.textContent = `Карта «${map ? map.name : (named ? named.map_name : "без названия")}»`;
       const clear = document.createElement("button");
       clear.type = "button";
-      clear.className = "btn tiny";
+      clear.className = "button button--tiny";
       clear.textContent = "Все";
       clear.addEventListener("click", () => {
         adminCommentMapId = null;
@@ -781,7 +788,7 @@ const UI = (() => {
     toggle.addEventListener("click", (event) => {
       event.stopPropagation();
       const willOpen = panel.hidden;
-      document.querySelectorAll(".combo-panel").forEach((item) => { item.hidden = true; });
+      document.querySelectorAll(".combo__panel").forEach((item) => { item.hidden = true; });
       panel.hidden = !willOpen;
       if (willOpen) {
         const field = panel.querySelector("input");
@@ -812,7 +819,7 @@ const UI = (() => {
     bindCombo("admin-comments-toggle", "admin-comments-panel");
     document.addEventListener("click", (event) => {
       if (event.target.closest(".combo")) return;
-      document.querySelectorAll(".combo-panel").forEach((panel) => { panel.hidden = true; });
+      document.querySelectorAll(".combo__panel").forEach((panel) => { panel.hidden = true; });
     });
     document.getElementById("map-tags-search").addEventListener("input", renderMapTags);
     document.getElementById("library-tag-search").addEventListener("input", renderLibraryFilters);
@@ -824,7 +831,7 @@ const UI = (() => {
     document.getElementById("admin-comments-sort").addEventListener("change", renderAdminComments);
     document.querySelectorAll("[data-tab]").forEach((button) => {
       button.addEventListener("click", () => {
-        document.querySelectorAll("[data-tab]").forEach((item) => item.classList.toggle("active", item === button));
+        document.querySelectorAll("[data-tab]").forEach((item) => item.classList.toggle("button--active", item === button));
         document.querySelectorAll("[data-panel]").forEach((panel) => { panel.hidden = panel.dataset.panel !== button.dataset.tab; });
       });
     });

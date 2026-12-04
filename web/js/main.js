@@ -150,7 +150,7 @@ const Editor = {
       }
     }
     App.tool = tool;
-    document.querySelectorAll("[data-tool]").forEach((button) => button.classList.toggle("active", button.dataset.tool === tool));
+    document.querySelectorAll("[data-tool]").forEach((button) => button.classList.toggle("button--active", button.dataset.tool === tool));
     document.getElementById("map").style.cursor = tool === "select" ? "move" : tool === "text" ? "text" : "crosshair";
     renderPalette();
     this.syncStatus();
@@ -231,7 +231,7 @@ const Editor = {
       this.markClean();
       this.syncHistory();
       UI.toast("Карта сохранена");
-      if (document.getElementById("view-library").classList.contains("active")) await UI.loadLibrary();
+      if (document.getElementById("view-library").classList.contains("view--active")) await UI.loadLibrary();
       history.replaceState(null, "", `/?map=${saved.id}#editor`);
       return saved;
     } finally {
@@ -355,8 +355,8 @@ function activate(name) {
   for (const view of ["editor", "library", "gallery", "account", "admin"]) {
     const section = document.getElementById(`view-${view}`);
     const button = document.getElementById(`btn-nav-${view}`);
-    if (section) section.classList.toggle("active", view === name);
-    if (button) button.classList.toggle("active", view === name);
+    if (section) section.classList.toggle("view--active", view === name);
+    if (button) button.classList.toggle("button--active", view === name);
   }
 }
 
@@ -721,9 +721,10 @@ async function bootView() {
 function swatch(src, title, active, onClick) {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = active ? "swatch active" : "swatch";
+  button.className = active ? "swatch swatch--active" : "swatch";
   button.title = title;
   const img = document.createElement("img");
+  img.className = "swatch__image";
   img.src = src;
   img.alt = title;
   button.append(img);
@@ -766,7 +767,7 @@ function renderSpecials() {
   if (!box || box.childElementCount) return;
   for (const spec of IO.SPECIALS) {
     const label = document.createElement("label");
-    label.className = "check";
+    label.className = "field field--check";
     const input = document.createElement("input");
     input.type = "checkbox";
     input.className = "gen-special";
@@ -777,7 +778,7 @@ function renderSpecials() {
 }
 
 function watchEditorSize() {
-  const wrap = document.querySelector(".stage .canvas-wrap");
+  const wrap = document.querySelector(".editor__stage .canvas");
   if (!wrap || typeof ResizeObserver === "undefined") {
     window.addEventListener("resize", fitEditorCanvas);
     return;
