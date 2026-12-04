@@ -564,6 +564,24 @@ const UI = (() => {
     for (const item of maps.items) box.append(mapCard(item));
   }
 
+  let adminCache = null;
+
+  function searchQuery(id) {
+    return (document.getElementById(id).value || "").trim().toLowerCase();
+  }
+
+  function menuLabel(toggleId, title, shown, total) {
+    const toggle = document.getElementById(toggleId);
+    toggle.textContent = shown === total ? `${title} · ${total}` : `${title} · ${shown} из ${total}`;
+  }
+
+  function emptyNote(box, text) {
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.textContent = text;
+    box.append(note);
+  }
+
   function adminLine(text, button) {
     const row = document.createElement("div");
     row.className = "admin-row";
@@ -574,15 +592,44 @@ const UI = (() => {
     return row;
   }
 
-  async function loadAdmin() {
-    const data = await API.adminOverview();
-    const users = document.getElementById("admin-users");
-    const maps = document.getElementById("admin-maps");
-    const comments = document.getElementById("admin-comments");
-    users.innerHTML = "";
-    maps.innerHTML = "";
-    comments.innerHTML = "";
-    for (const user of data.users) {
+  function matchedItems(items, query, textOf) {
+    const found = [];
+    for (const item of items) {
+      const text = textOf(item).toLowerCase();
+      if (!query) found.push({ item, rank: 0 });
+      else if (text.startsWith(query)) found.push({ item, rank: 0 });
+      else if (text.includes(query)) found.push({ item, rank: 1 });
+    }
+    found.sort((a, b) => a.rank - b.rank || textOf(a.item).localeCompare(textOf(b.item), "ru"));
+    return found.map((entry) => entry.item);
+  }
+
+  function renderAdminTags() {
+    const box = document.getElementById("admin-tags");
+    if (!box || !adminCache) return;
+    const query = searchQuery("admin-tags-search");
+    const tags = matchedItems(adminCache.tags, query, (tag) => tag.name);
+    box.innerHTML = "";
+    menuLabel("admin-tags-toggle", "Теги", tags.length, adminCache.tags.length);
+    if (!tags.length) {
+      emptyNote(box, query ? "Ничего не найдено" : "Тегов пока нет");
+      return;
+    }
+    for (const tag of tags) box.append(adminLine(tag.name));
+  }
+
+  function renderAdminUsers() {
+    const box = document.getElementById("admin-users");
+    if (!box || !adminCache) return;
+    const query = searchQuery("admin-users-search");
+    const users = matchedItems(adminCache.users, query, (user) => `${user.username} ${user.email || ""}`);
+    box.innerHTML = "";
+    menuLabel("admin-users-toggle", "Пользователи", users.length, adminCache.users.length);
+    if (!users.length) {
+      emptyNote(box, query ? "Ничего не найдено" : "Пользователей нет");
+      return;
+    }
+    for (const user of users) {
       const title = `${user.username}${user.email ? ` · ${user.email}` : ""}${user.is_admin ? " · администратор" : ""}`;
       let button = null;
       if (!App.user || user.id !== App.user.id) {
@@ -593,9 +640,35 @@ const UI = (() => {
           await loadAdmin();
         }, true);
       }
-      users.append(adminLine(title, button));
+      box.append(adminLine(title, button));
     }
-    for (const map of data.maps) {
+  }
+
+  function compareMaps(a, b, sort) {
+    if (sort === "name") return a.name.localeCompare(b.name, "ru");
+    if (sort === "owner") return a.owner.localeCompare(b.owner, "ru") || a.name.localeCompare(b.name, "ru");
+    if (sort === "old") return String(a.updated_at).localeCompare(String(b.updated_at));
+    if (sort === "public") return Number(b.is_public) - Number(a.is_public) || a.name.localeCompare(b.name, "ru");
+    if (sort === "hidden") return Number(a.is_public) - Number(b.is_public) || a.name.localeCompare(b.name, "ru");
+    return String(b.updated_at).localeCompare(String(a.updated_at));
+  }
+
+  function renderAdminMaps() {
+    const box = document.getElementById("admin-maps");
+    if (!box || !adminCache) return;
+    const query = searchQuery("admin-maps-search");
+    const sort = document.getElementById("admin-maps-sort").value;
+    const maps = adminCache.maps.filter((map) => {
+      if (!query) return true;
+      return map.name.toLowerCase().includes(query) || map.owner.toLowerCase().includes(query);
+    }).sort((a, b) => compareMaps(a, b, sort));
+    box.innerHTML = "";
+    menuLabel("admin-maps-toggle", "Карты", maps.length, adminCache.maps.length);
+    if (!maps.length) {
+      emptyNote(box, query ? "Ничего не найдено" : "Карт нет");
+      return;
+    }
+    for (const map of maps) {
       const title = `${map.name} · ${map.owner}${map.is_public ? " · публичная" : " · скрыта"}`;
       const button = map.is_public
         ? actionButton("Скрыть", async () => {
@@ -604,15 +677,18 @@ const UI = (() => {
           await loadAdmin();
         })
         : null;
-      maps.append(adminLine(title, button));
+      box.append(adminLine(title, button));
     }
-    if (!data.comments.length) {
-      const note = document.createElement("p");
-      note.className = "muted";
-      note.textContent = "Комментариев нет";
-      comments.append(note);
+  }
+
+  function renderAdminComments() {
+    const comments = document.getElementById("admin-comments");
+    comments.innerHTML = "";
+    if (!adminCache.comments.length) {
+      emptyNote(comments, "Комментариев нет");
+      return;
     }
-    for (const comment of data.comments) {
+    for (const comment of adminCache.comments) {
       const button = actionButton("Удалить", async () => {
         await API.deleteAdminComment(comment.id);
         toast("Комментарий удалён");
@@ -620,6 +696,21 @@ const UI = (() => {
       }, true);
       comments.append(adminLine(`${comment.author} · ${comment.map_name}: ${comment.text}`, button));
     }
+  }
+
+  async function loadAdmin() {
+    const data = await API.adminOverview();
+    const tags = await API.tags();
+    adminCache = {
+      users: data.users,
+      maps: data.maps,
+      comments: data.comments,
+      tags: tags.items || [],
+    };
+    renderAdminTags();
+    renderAdminUsers();
+    renderAdminMaps();
+    renderAdminComments();
   }
 
   function bindCombo(toggleId, panelId) {
@@ -653,12 +744,19 @@ const UI = (() => {
     document.getElementById("btn-nav-admin").addEventListener("click", () => window.go("admin"));
     bindCombo("map-tags-toggle", "map-tags-panel");
     bindCombo("library-tag-toggle", "library-tag-panel");
+    bindCombo("admin-tags-toggle", "admin-tags-panel");
+    bindCombo("admin-users-toggle", "admin-users-panel");
+    bindCombo("admin-maps-toggle", "admin-maps-panel");
     document.addEventListener("click", (event) => {
       if (event.target.closest(".combo")) return;
       document.querySelectorAll(".combo-panel").forEach((panel) => { panel.hidden = true; });
     });
     document.getElementById("map-tags-search").addEventListener("input", renderMapTags);
     document.getElementById("library-tag-search").addEventListener("input", renderLibraryFilters);
+    document.getElementById("admin-tags-search").addEventListener("input", renderAdminTags);
+    document.getElementById("admin-users-search").addEventListener("input", renderAdminUsers);
+    document.getElementById("admin-maps-search").addEventListener("input", renderAdminMaps);
+    document.getElementById("admin-maps-sort").addEventListener("change", renderAdminMaps);
     document.querySelectorAll("[data-tab]").forEach((button) => {
       button.addEventListener("click", () => {
         document.querySelectorAll("[data-tab]").forEach((item) => item.classList.toggle("active", item === button));

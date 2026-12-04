@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf }}">
 <title>Dungeon Map Builder — карты подземелий</title>
-<link rel="stylesheet" href="/static/app.css?v=ui6">
+<link rel="stylesheet" href="/static/app.css?v=ui7">
 </head>
 <body class="app" data-page="editor">
 <header>
@@ -200,14 +200,41 @@
           <input id="admin-tag" maxlength="24" placeholder="Новый тег" required>
           <button class="btn" type="submit">Создать тег</button>
         </form>
+        <div class="combo admin-menu">
+          <button id="admin-tags-toggle" class="btn combo-toggle" type="button">Теги</button>
+          <div id="admin-tags-panel" class="combo-panel" hidden>
+            <input id="admin-tags-search" type="search" placeholder="Поиск тега" autocomplete="off">
+            <div id="admin-tags" class="admin-menu-list"></div>
+          </div>
+        </div>
       </section>
       <section class="admin-block">
         <h3>Пользователи</h3>
-        <div id="admin-users"></div>
+        <div class="combo admin-menu">
+          <button id="admin-users-toggle" class="btn combo-toggle" type="button">Пользователи</button>
+          <div id="admin-users-panel" class="combo-panel" hidden>
+            <input id="admin-users-search" type="search" placeholder="Поиск пользователя" autocomplete="off">
+            <div id="admin-users" class="admin-menu-list"></div>
+          </div>
+        </div>
       </section>
       <section class="admin-block">
         <h3>Карты</h3>
-        <div id="admin-maps"></div>
+        <div class="combo admin-menu">
+          <button id="admin-maps-toggle" class="btn combo-toggle" type="button">Карты</button>
+          <div id="admin-maps-panel" class="combo-panel" hidden>
+            <input id="admin-maps-search" type="search" placeholder="Поиск карты или автора" autocomplete="off">
+            <select id="admin-maps-sort">
+              <option value="new">Сначала новые</option>
+              <option value="old">Сначала старые</option>
+              <option value="name">По названию</option>
+              <option value="owner">По автору</option>
+              <option value="public">Сначала публичные</option>
+              <option value="hidden">Сначала скрытые</option>
+            </select>
+            <div id="admin-maps" class="admin-menu-list"></div>
+          </div>
+        </div>
       </section>
       <section class="admin-block">
         <h3>Комментарии</h3>

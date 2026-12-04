@@ -91,6 +91,9 @@ fieldset { border: 1px solid #3a3124; border-radius: 6px; margin: 0 0 8px; }
 }
 .combo-panel[hidden] { display: none !important; }
 .combo-panel input[type="search"] { width: 100%; margin-bottom: 6px; }
+.admin-menu .combo-panel { max-height: none; overflow: visible; }
+.admin-menu select { width: 100%; margin-bottom: 6px; }
+.admin-menu-list { max-height: 220px; overflow: auto; }
 .tag-miss { display: none !important; }
 .vote-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; }
 .score { font-weight: 700; min-width: 2ch; text-align: center; }
