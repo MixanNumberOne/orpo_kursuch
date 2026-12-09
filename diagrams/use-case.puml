@@ -1,0 +1,119 @@
+@startuml use-case
+left to right direction
+skinparam shadowing false
+skinparam linetype ortho
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+  FontName Liberation Sans
+}
+skinparam actor {
+  BackgroundColor White
+  BorderColor Black
+  FontName Liberation Sans
+}
+skinparam rectangle {
+  BorderColor Black
+  FontName Liberation Sans
+}
+
+title Диаграмма вариантов использования
+
+actor "Гость" as guest
+actor "Пользователь" as user
+actor "Администратор" as admin
+user --|> guest
+admin --|> user
+
+usecase "Зарегистрироваться" as UC_REG
+  usecase "Войти в систему" as UC_LOGIN
+  usecase "Нарисовать стены и пол" as UC_DRAW
+  usecase "Стереть клетку" as UC_ERASE
+  usecase "Создать новую карту" as UC_NEW
+  usecase "Экспортировать карту в PNG" as UC_PNG
+  usecase "Просмотреть галерею" as UC_GALLERY
+  usecase "Открыть публичную карту" as UC_OPEN
+  usecase "Открыть карту по ссылке" as UC_LINK
+
+  usecase "Выйти из системы" as UC_LOGOUT
+  usecase "Сохранить карту" as UC_SAVE
+  usecase "Сгенерировать подземелье" as UC_GEN
+  usecase "Выбрать объект" as UC_SELECT
+  usecase "Разместить объект" as UC_STAMP
+  usecase "Настроить сетку" as UC_GRID
+  usecase "Отменить действие" as UC_UNDO
+  usecase "Повторить действие" as UC_REDO
+  usecase "Открыть свои карты" as UC_MAPS
+  usecase "Создать папку" as UC_FOLDER_NEW
+  usecase "Переименовать папку" as UC_FOLDER_REN
+  usecase "Удалить папку" as UC_FOLDER_DEL
+  usecase "Поместить карту в папку" as UC_FOLDER_PUT
+  usecase "Назначить теги" as UC_TAGS
+  usecase "Скопировать карту" as UC_DUP
+  usecase "Удалить свою карту" as UC_DEL
+  usecase "Опубликовать карту" as UC_PUB
+  usecase "Поделиться ссылкой" as UC_SHARE
+  usecase "Экспортировать карту в PNG 2×, 4× и JPG" as UC_EXPORT
+  usecase "Сменить логин" as UC_NAME
+  usecase "Сменить почту" as UC_MAIL
+  usecase "Сменить пароль" as UC_PASS
+  usecase "Оценить карту" as UC_VOTE
+  usecase "Снять оценку" as UC_UNVOTE
+  usecase "Оставить комментарий" as UC_COMMENT
+  usecase "Удалить свой комментарий" as UC_UNCOMMENT
+
+  usecase "Открыть панель администратора" as UC_ADMIN
+  usecase "Создать тег" as UC_TAG_NEW
+  usecase "Удалить тег" as UC_TAG_DEL
+  usecase "Скрыть карту из галереи" as UC_HIDE
+  usecase "Удалить комментарий" as UC_COMMENT_DEL
+  usecase "Удалить пользователя" as UC_USER_DEL
+
+guest --> UC_REG
+guest --> UC_LOGIN
+guest --> UC_DRAW
+guest --> UC_ERASE
+guest --> UC_NEW
+guest --> UC_PNG
+guest --> UC_GALLERY
+guest --> UC_OPEN
+guest --> UC_LINK
+
+user --> UC_LOGOUT
+user --> UC_SAVE
+user --> UC_GEN
+user --> UC_SELECT
+user --> UC_STAMP
+user --> UC_GRID
+user --> UC_UNDO
+user --> UC_REDO
+user --> UC_MAPS
+user --> UC_FOLDER_NEW
+user --> UC_FOLDER_REN
+user --> UC_FOLDER_DEL
+user --> UC_FOLDER_PUT
+user --> UC_TAGS
+user --> UC_DUP
+user --> UC_DEL
+user --> UC_PUB
+user --> UC_SHARE
+user --> UC_EXPORT
+user --> UC_NAME
+user --> UC_MAIL
+user --> UC_PASS
+user --> UC_VOTE
+user --> UC_UNVOTE
+user --> UC_COMMENT
+user --> UC_UNCOMMENT
+
+admin --> UC_ADMIN
+admin --> UC_TAG_NEW
+admin --> UC_TAG_DEL
+admin --> UC_HIDE
+admin --> UC_COMMENT_DEL
+admin --> UC_USER_DEL
+
+UC_UNVOTE .> UC_VOTE : <<extend>>
+@enduml

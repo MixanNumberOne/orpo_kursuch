@@ -1,0 +1,42 @@
+@startuml frontend-editor
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor white
+  BorderColor black
+}
+
+actor "Гость" as guest
+actor "Пользователь" as user
+user --|> guest
+
+usecase "Нарисовать стены и пол" as UC_DRAW
+usecase "Стереть клетку" as UC_ERASE
+usecase "Создать новую карту" as UC_NEW
+usecase "Экспортировать карту в PNG" as UC_PNG
+usecase "Открыть окно входа" as UC_AUTH
+
+usecase "Выбрать объект" as UC_SELECT
+usecase "Разместить объект" as UC_STAMP
+usecase "Настроить сетку" as UC_GRID
+usecase "Отменить действие" as UC_UNDO
+usecase "Повторить действие" as UC_REDO
+usecase "Сгенерировать подземелье" as UC_GEN
+usecase "Принять сгенерированную карту" as UC_ACCEPT
+usecase "Экспортировать карту в PNG 2×, 4× и JPG" as UC_EXPORT
+
+guest --> UC_DRAW
+guest --> UC_ERASE
+guest --> UC_NEW
+guest --> UC_PNG
+guest --> UC_AUTH
+
+user --> UC_SELECT
+user --> UC_STAMP
+user --> UC_GRID
+user --> UC_UNDO
+user --> UC_REDO
+user --> UC_GEN
+user --> UC_ACCEPT
+user --> UC_EXPORT
+@enduml

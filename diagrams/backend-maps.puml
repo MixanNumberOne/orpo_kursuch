@@ -1,0 +1,44 @@
+@startuml backend-maps
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor white
+  BorderColor black
+}
+
+actor "Гость" as guest
+actor "Пользователь" as user
+user --|> guest
+
+usecase "Открыть карту по ссылке" as UC_LINK
+usecase "Получить каталог текстур" as UC_TEX
+
+usecase "Сохранить карту" as UC_SAVE
+usecase "Получить список своих карт" as UC_LIST
+usecase "Открыть свою карту" as UC_OPEN
+usecase "Удалить свою карту" as UC_DEL
+usecase "Скопировать карту" as UC_DUP
+usecase "Создать папку" as UC_FOLDER_NEW
+usecase "Переименовать папку" as UC_FOLDER_REN
+usecase "Удалить папку" as UC_FOLDER_DEL
+usecase "Поместить карту в папку" as UC_FOLDER_PUT
+usecase "Назначить теги" as UC_TAGS
+usecase "Опубликовать карту" as UC_PUB
+usecase "Закрыть публичный доступ" as UC_UNPUB
+
+guest --> UC_LINK
+guest --> UC_TEX
+
+user --> UC_SAVE
+user --> UC_LIST
+user --> UC_OPEN
+user --> UC_DEL
+user --> UC_DUP
+user --> UC_FOLDER_NEW
+user --> UC_FOLDER_REN
+user --> UC_FOLDER_DEL
+user --> UC_FOLDER_PUT
+user --> UC_TAGS
+user --> UC_PUB
+user --> UC_UNPUB
+@enduml

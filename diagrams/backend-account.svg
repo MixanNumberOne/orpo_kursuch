@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="573.390625" height="398" viewBox="0 0 573.390625 398">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="286.7" y="34.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="22" font-weight="700" font-style="normal" fill="#111">Бэкенд. Учётные записи</text>
+<line x1="86.0" y1="212.0" x2="86.0" y2="262.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="86.0" y1="132.0" x2="86.0" y2="196.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="86.0" y1="212.0" x2="100.0" y2="212.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="86.0" y1="262.0" x2="100.0" y2="262.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="378.3" y1="212.0" x2="378.3" y2="362.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="378.3" y1="132.0" x2="378.3" y2="196.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="378.3" y1="212.0" x2="392.3" y2="212.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="378.3" y1="262.0" x2="392.3" y2="262.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="378.3" y1="312.0" x2="392.3" y2="312.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="378.3" y1="362.0" x2="392.3" y2="362.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<ellipse cx="192.2" cy="212.0" rx="78.2" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="192.2" y="212.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Зарегистрироваться</text>
+<ellipse cx="179.5" cy="262.0" rx="65.5" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="179.5" y="262.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Войти в систему</text>
+<ellipse cx="477.9" cy="212.0" rx="71.5" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="477.9" y="212.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Выйти из системы</text>
+<ellipse cx="467.1" cy="262.0" rx="60.7" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="467.1" y="262.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Сменить логин</text>
+<ellipse cx="466.6" cy="312.0" rx="60.3" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="466.6" y="312.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Сменить почту</text>
+<ellipse cx="471.7" cy="362.0" rx="65.4" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="471.7" y="362.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Сменить пароль</text>
+<polygon points="86.0,210.0 80.5,197.0 91.5,197.0" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="114.0,212.0 101.0,206.5 101.0,217.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="114.0,262.0 101.0,256.5 101.0,267.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="378.3,210.0 372.8,197.0 383.8,197.0" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="406.3,212.0 393.3,206.5 393.3,217.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="406.3,262.0 393.3,256.5 393.3,267.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="406.3,312.0 393.3,306.5 393.3,317.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="406.3,362.0 393.3,356.5 393.3,367.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<circle cx="86.0" cy="66.0" r="12.0" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<line x1="86.0" y1="78.0" x2="86.0" y2="112.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<line x1="70.0" y1="92.0" x2="102.0" y2="92.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<line x1="86.0" y1="112.0" x2="72.0" y2="132.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<line x1="86.0" y1="112.0" x2="100.0" y2="132.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<text x="86.0" y="150.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#111">Гость</text>
+<circle cx="378.3" cy="66.0" r="12.0" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<line x1="378.3" y1="78.0" x2="378.3" y2="112.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<line x1="362.3" y1="92.0" x2="394.3" y2="92.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<line x1="378.3" y1="112.0" x2="364.3" y2="132.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<line x1="378.3" y1="112.0" x2="392.3" y2="132.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<text x="378.3" y="150.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#111">Пользователь</text>
+<line x1="360.3" y1="92.0" x2="120.0" y2="92.0" stroke="#111" stroke-width="1.4" fill="none"/>
+<polygon points="106.0,92.0 120.0,86.0 120.0,98.0" fill="#fff" stroke="#111" stroke-width="1.3"/>
+</svg>

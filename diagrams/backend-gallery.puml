@@ -1,0 +1,46 @@
+@startuml backend-gallery
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor white
+  BorderColor black
+}
+
+actor "Гость" as guest
+actor "Пользователь" as user
+actor "Администратор" as admin
+user --|> guest
+admin --|> user
+
+usecase "Получить список публичных карт" as UC_LIST
+usecase "Открыть публичную карту" as UC_OPEN
+
+usecase "Сохранить оценку" as UC_VOTE
+usecase "Удалить оценку" as UC_UNVOTE
+usecase "Сохранить комментарий" as UC_COMMENT
+usecase "Удалить свой комментарий" as UC_UNCOMMENT
+
+usecase "Открыть сводку панели" as UC_ADMIN
+usecase "Создать тег" as UC_TAG_NEW
+usecase "Удалить тег" as UC_TAG_DEL
+usecase "Скрыть карту из галереи" as UC_HIDE
+usecase "Удалить комментарий" as UC_COMMENT_DEL
+usecase "Удалить пользователя" as UC_USER_DEL
+
+guest --> UC_LIST
+guest --> UC_OPEN
+
+user --> UC_VOTE
+user --> UC_UNVOTE
+user --> UC_COMMENT
+user --> UC_UNCOMMENT
+
+admin --> UC_ADMIN
+admin --> UC_TAG_NEW
+admin --> UC_TAG_DEL
+admin --> UC_HIDE
+admin --> UC_COMMENT_DEL
+admin --> UC_USER_DEL
+
+UC_UNVOTE .> UC_VOTE : <<extend>>
+@enduml

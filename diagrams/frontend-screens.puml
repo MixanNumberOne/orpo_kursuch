@@ -1,0 +1,46 @@
+@startuml frontend-screens
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor white
+  BorderColor black
+}
+
+actor "Гость" as guest
+actor "Пользователь" as user
+actor "Администратор" as admin
+user --|> guest
+admin --|> user
+
+usecase "Просмотреть галерею" as UC_GALLERY
+usecase "Открыть публичную карту" as UC_OPEN
+usecase "Открыть карту по ссылке" as UC_LINK
+
+usecase "Открыть свои карты" as UC_MAPS
+usecase "Отфильтровать карты по папке" as UC_FOLDER
+usecase "Отфильтровать карты по тегу" as UC_TAG
+usecase "Открыть кабинет" as UC_ACCOUNT
+usecase "Оценить карту" as UC_VOTE
+usecase "Снять оценку" as UC_UNVOTE
+usecase "Оставить комментарий" as UC_COMMENT
+usecase "Удалить свой комментарий" as UC_UNCOMMENT
+
+usecase "Открыть панель администратора" as UC_ADMIN
+
+guest --> UC_GALLERY
+guest --> UC_OPEN
+guest --> UC_LINK
+
+user --> UC_MAPS
+user --> UC_FOLDER
+user --> UC_TAG
+user --> UC_ACCOUNT
+user --> UC_VOTE
+user --> UC_UNVOTE
+user --> UC_COMMENT
+user --> UC_UNCOMMENT
+
+admin --> UC_ADMIN
+
+UC_UNVOTE .> UC_VOTE : <<extend>>
+@enduml

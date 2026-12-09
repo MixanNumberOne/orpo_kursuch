@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="631.234375" height="694" viewBox="0 0 631.234375 694">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="315.6" y="34.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="22" font-weight="700" font-style="normal" fill="#111">Фронтенд. Редактор карты</text>
+<line x1="86.0" y1="228.0" x2="86.0" y2="476.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="86.0" y1="132.0" x2="86.0" y2="212.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="86.0" y1="228.0" x2="100.0" y2="228.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="86.0" y1="294.0" x2="100.0" y2="294.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="86.0" y1="344.0" x2="100.0" y2="344.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="86.0" y1="410.0" x2="100.0" y2="410.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="86.0" y1="476.0" x2="100.0" y2="476.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="382.4" y1="212.0" x2="382.4" y2="642.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="382.4" y1="132.0" x2="382.4" y2="196.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="382.4" y1="212.0" x2="396.4" y2="212.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="382.4" y1="262.0" x2="396.4" y2="262.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="382.4" y1="312.0" x2="396.4" y2="312.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="382.4" y1="362.0" x2="396.4" y2="362.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="382.4" y1="412.0" x2="396.4" y2="412.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="382.4" y1="478.0" x2="396.4" y2="478.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="382.4" y1="560.0" x2="396.4" y2="560.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<line x1="382.4" y1="642.0" x2="396.4" y2="642.0" stroke="#111" stroke-width="1.3" fill="none"/>
+<ellipse cx="185.8" cy="228.0" rx="71.8" ry="36.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="185.8" y="217.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Нарисовать стены</text>
+<text x="185.8" y="239.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">и пол</text>
+<ellipse cx="175.1" cy="294.0" rx="61.1" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="175.1" y="294.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Стереть клетку</text>
+<ellipse cx="194.2" cy="344.0" rx="80.2" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="194.2" y="344.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Создать новую карту</text>
+<ellipse cx="178.2" cy="410.0" rx="64.2" ry="36.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="178.2" y="399.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Экспортировать</text>
+<text x="178.2" y="421.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">карту в PNG</text>
+<ellipse cx="190.9" cy="476.0" rx="76.9" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="190.9" y="476.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Открыть окно входа</text>
+<ellipse cx="474.8" cy="212.0" rx="64.4" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="474.8" y="212.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Выбрать объект</text>
+<ellipse cx="484.2" cy="262.0" rx="73.9" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="484.2" y="262.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Разместить объект</text>
+<ellipse cx="475.5" cy="312.0" rx="65.1" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="475.5" y="312.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Настроить сетку</text>
+<ellipse cx="486.4" cy="362.0" rx="76.0" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="486.4" y="362.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Отменить действие</text>
+<ellipse cx="488.6" cy="412.0" rx="78.2" ry="20.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="488.6" y="412.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Повторить действие</text>
+<ellipse cx="471.3" cy="478.0" rx="60.9" ry="36.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="471.3" y="467.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Сгенерировать</text>
+<text x="471.3" y="489.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">подземелье</text>
+<ellipse cx="508.8" cy="560.0" rx="98.4" ry="36.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="508.8" y="549.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Принять сгенерированную</text>
+<text x="508.8" y="571.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">карту</text>
+<ellipse cx="494.1" cy="642.0" rx="83.8" ry="36.0" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="494.1" y="631.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">Экспортировать карту</text>
+<text x="494.1" y="653.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="14" font-weight="normal" font-style="normal" fill="#111">в PNG 2×, 4× и JPG</text>
+<polygon points="86.0,226.0 80.5,213.0 91.5,213.0" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="114.0,228.0 101.0,222.5 101.0,233.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="114.0,294.0 101.0,288.5 101.0,299.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="114.0,344.0 101.0,338.5 101.0,349.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="114.0,410.0 101.0,404.5 101.0,415.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="114.0,476.0 101.0,470.5 101.0,481.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="382.4,210.0 376.9,197.0 387.9,197.0" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="410.4,212.0 397.4,206.5 397.4,217.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="410.4,262.0 397.4,256.5 397.4,267.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="410.4,312.0 397.4,306.5 397.4,317.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="410.4,362.0 397.4,356.5 397.4,367.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="410.4,412.0 397.4,406.5 397.4,417.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="410.4,478.0 397.4,472.5 397.4,483.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="410.4,560.0 397.4,554.5 397.4,565.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<polygon points="410.4,642.0 397.4,636.5 397.4,647.5" fill="#111" stroke="#111" stroke-width="1.3"/>
+<circle cx="86.0" cy="66.0" r="12.0" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<line x1="86.0" y1="78.0" x2="86.0" y2="112.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<line x1="70.0" y1="92.0" x2="102.0" y2="92.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<line x1="86.0" y1="112.0" x2="72.0" y2="132.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<line x1="86.0" y1="112.0" x2="100.0" y2="132.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<text x="86.0" y="150.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#111">Гость</text>
+<circle cx="382.4" cy="66.0" r="12.0" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<line x1="382.4" y1="78.0" x2="382.4" y2="112.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<line x1="366.4" y1="92.0" x2="398.4" y2="92.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<line x1="382.4" y1="112.0" x2="368.4" y2="132.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<line x1="382.4" y1="112.0" x2="396.4" y2="132.0" stroke="#111" stroke-width="1.7" fill="none"/>
+<text x="382.4" y="150.0" text-anchor="middle" dominant-baseline="middle" font-family="Liberation Sans, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#111">Пользователь</text>
+<line x1="364.4" y1="92.0" x2="120.0" y2="92.0" stroke="#111" stroke-width="1.4" fill="none"/>
+<polygon points="106.0,92.0 120.0,86.0 120.0,98.0" fill="#fff" stroke="#111" stroke-width="1.3"/>
+</svg>

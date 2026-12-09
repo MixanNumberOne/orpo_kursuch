@@ -1,0 +1,27 @@
+@startuml backend-account
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor white
+  BorderColor black
+}
+
+actor "Гость" as guest
+actor "Пользователь" as user
+user --|> guest
+
+usecase "Зарегистрироваться" as UC_REG
+usecase "Войти в систему" as UC_LOGIN
+usecase "Выйти из системы" as UC_LOGOUT
+usecase "Сменить логин" as UC_NAME
+usecase "Сменить почту" as UC_MAIL
+usecase "Сменить пароль" as UC_PASS
+
+guest --> UC_REG
+guest --> UC_LOGIN
+
+user --> UC_LOGOUT
+user --> UC_NAME
+user --> UC_MAIL
+user --> UC_PASS
+@enduml
