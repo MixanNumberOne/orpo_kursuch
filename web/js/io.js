@@ -8,7 +8,7 @@ const IO = (() => {
     { id: "treasury", label: "Сокровищница", object: "chest", wall: 0, floor: 1 },
     { id: "lair", label: "Логово", object: "enemy", wall: 1, floor: 0 },
     { id: "traps", label: "Зал ловушек", object: "trap", wall: 2, floor: 1 },
-    { id: "cistern", label: "Цистерна", object: "water", wall: 1, floor: 3 },
+    { id: "cistern", label: "Затопленная комната", object: "water", wall: 1, floor: 3 },
     { id: "lava", label: "Лавовая яма", object: "lava", wall: 1, floor: 3 },
     { id: "hall", label: "Украшенный зал", object: "decor", wall: 2, floor: 2 },
   ];
