@@ -28,7 +28,6 @@ TEXTURE_NAMES = {
     "enemy-2.png": "Паук",
     "trap-0.png": "Ловушка",
     "trap-1.png": "Ловушка",
-    "trap-2.png": "Ловушка",
     "water-0.png": "Вода",
     "water-1.png": "Вода",
     "water-2.png": "Вода",
